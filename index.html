@@ -229,7 +229,7 @@
 </div>
 
 <script>
-  const API_URL = "https://script.google.com/macros/s/AKfycbw9ImwlZzK9BKjSSO8LgFYbOGQC5jMFJkgY83lXFgZuyU7spZaUjUuutR9yFIyVEsv40Q/exec";
+  const API_URL = "https://script.google.com/macros/s/AKfycbzA0SIvpR8Wfv04PVmESP898pCuo_EkzVu2Ps9KFTTU01O5GWOL-I20KImfLdZdFePI1Q/exec";
   const STORAGE_KEY = "gfc_member_phone";
 
   function showView(id) {
@@ -272,8 +272,16 @@
 
   async function callAPI(params) {
     const qs = new URLSearchParams(params).toString();
-    const res = await fetch(API_URL + "?" + qs);
-    return await res.json();
+    const res = await fetch(API_URL + "?" + qs, {
+      method: "GET",
+      redirect: "follow"
+    });
+    const text = await res.text();
+    try {
+      return JSON.parse(text);
+    } catch (err) {
+      throw new Error("Server Response: " + text.substring(0, 80));
+    }
   }
 
   async function autoScan(phone) {
@@ -313,7 +321,7 @@
         }
       }
     } catch (e) {
-      showResult("red", "❌", "Network Error", "Internet check karke dobara scan karein.", "", "Offline");
+      showResult("red", "❌", "Error", e.message, "", "Try Again");
     }
   }
 
@@ -343,7 +351,7 @@
         showResult("red", "⚠️", "Error", data.message, "", "Try Again");
       }
     } catch (e) {
-      showResult("red", "❌", "Network Error", "Internet check karein.", "", "");
+      showResult("red", "❌", "Error", e.message, "", "Try Again");
     }
   }
 
@@ -365,7 +373,7 @@
       const data = await callAPI({ action: "guestEntry", name, phone, referredBy });
       showResult("green", "🏋️", "Trial Entry Saved!", data.message, "Welcome to Gemini Fitness Club", "1-Day Trial");
     } catch (e) {
-      showResult("red", "❌", "Network Error", "Internet check karein.", "", "");
+      showResult("red", "❌", "Error", e.message, "", "Try Again");
     }
   }
 
