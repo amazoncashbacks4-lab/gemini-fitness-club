@@ -1,1 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gemini Fitness Club - Smart Entry</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, sans-serif; }
+    body {
+      background: #0d1117;
+      color: #ffffff;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+    }
+    .card {
+      width: 100%;
+      max-width: 420px;
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 18px;
+      padding: 24px 20px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.6);
+      text-align: center;
+    }
+    .brand {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      color: #00e676;
+      margin-bottom: 4px;
+      text-transform: uppercase;
+    }
+    .sub { font-size: 12px; color: #8b949e; margin-bottom: 20px; }
+    .notice-box {
+      background: rgba(255, 193, 7, 0.12);
+      border: 1px solid rgba(255, 193, 7, 0.4);
+      color: #ffd54f;
+      padding: 10px;
+      border-radius: 10px;
+      font-size: 13px;
+      margin-bottom: 16px;
+      display: none;
+    }
+    .hidden { display: none !important; }
 
+    /* Loader */
+    .spinner {
+      width: 48px; height: 48px;
+      border: 4px solid #30363d;
+      border-top: 4px solid #00e676;
+      border-radius: 50%;
+      animation: spin 0.9s linear infinite;
+      margin: 24px auto 14px;
+    }
+    @keyframes spin { 100% { transform: rotate(360deg); } }
+
+    /* Form */
+    .form-group { text-align: left; margin-bottom: 14px; }
+    label { display: block; font-size: 12px; color: #8b949e; margin-bottom: 6px; }
+    input, select {
+      width: 100%;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid #30363d;
+      background: #0d1117;
+      color: #fff;
+      font-size: 15px;
+      outline: none;
+    }
+    input:focus, select:focus { border-color: #00e676; }
+    .btn {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 12px;
+      background: #00e676;
+      color: #0d1117;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-secondary {
+      background: #21262d;
+      color: #c9d1d9;
+      border: 1px solid #30363d;
+      margin-top: 10px;
+      font-size: 14px;
+      padding: 11px;
+    }
+    .link-row {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 16px;
+      font-size: 13px;
+    }
+    .link-btn {
+      background: none;
+      border: none;
+      color: #58a6ff;
+      cursor: pointer;
+      text-decoration: underline;
+      font-size: 13px;
+    }
+
+    /* Pass / Status Card */
+    .status-icon { font-size: 56px; margin-bottom: 10px; }
+    .pass-box {
+      border-radius: 14px;
+      padding: 18px;
+      margin-top: 10px;
+    }
+    .pass-green { background: rgba(0, 230, 118, 0.12); border: 2px solid #00e676; }
+    .pass-red { background: rgba(255, 82, 82, 0.14); border: 2px solid #ff5252; }
+    .pass-yellow { background: rgba(255, 193, 7, 0.14); border: 2px solid #ffc107; }
+    .pass-title { font-size: 20px; font-weight: 800; margin-bottom: 6px; }
+    .pass-meta { font-size: 14px; color: #c9d1d9; margin: 5px 0; }
+    .badge {
+      display: inline-block;
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 700;
+      margin-top: 8px;
+    }
+    .badge-green { background: #00e676; color: #0d1117; }
+    .badge-red { background: #ff5252; color: #fff; }
+    .badge-yellow { background: #ffc107; color: #0d1117; }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <div class="brand">Gemini Fitness Club</div>
+  <div class="sub">19/54, Behind Ganesh Mandir, Patkapur, Kanpur</div>
+
+  <div id="noticeBox" class="notice-box"></div>
+
+  <!-- 1. LOADING SCREEN -->
+  <div id="loadingView">
+    <div class="spinner"></div>
+    <p id="loadingText" style="color:#8b949e; font-size:14px;">Aapki entry check ho rahi hai...</p>
+  </div>
+
+  <!-- 2. RESULT / GREEN PASS SCREEN -->
+  <div id="resultView" class="hidden">
+    <div id="passCard" class="pass-box pass-green">
+      <div id="statusIcon" class="status-icon">✅</div>
+      <div id="statusTitle" class="pass-title">Welcome!</div>
+      <div id="statusMsg" class="pass-meta"></div>
+      <div id="statusTime" class="pass-meta"></div>
+      <div id="statusBadge" class="badge badge-green"></div>
+    </div>
+    <button class="btn btn-secondary" onclick="location.reload()">🔄 Refresh / Scan Again</button>
+  </div>
+
+  <!-- 3. DAY-1 ADMISSION FORM -->
+  <div id="admissionView" class="hidden">
+    <h3 style="margin-bottom:14px; font-size:17px;">Naya Admission Form</h3>
+    <div class="form-group">
+      <label>Poora Naam *</label>
+      <input type="text" id="regName" placeholder="Jaise: Rahul Sharma" />
+    </div>
+    <div class="form-group">
+      <label>Mobile Number (10 digits) *</label>
+      <input type="tel" id="regPhone" maxlength="10" placeholder="9876543210" />
+    </div>
+    <div class="form-group">
+      <label>Date of Birth (Birthday wishes ke liye)</label>
+      <input type="date" id="regDob" />
+    </div>
+    <div class="form-group">
+      <label>Batch</label>
+      <select id="regBatch">
+        <option value="Morning">Morning (5 AM - 11 AM)</option>
+        <option value="Evening">Evening (4 PM - 11 PM)</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Plan Select Karein</label>
+      <select id="regPlan">
+        <option value="1 Month (₹1000)" data-fee="1000">1 Month - ₹1,000</option>
+        <option value="1 Month Cardio (₹1200)" data-fee="1200">1 Month (With Cardio) - ₹1,200</option>
+        <option value="3 Months (₹2700)" data-fee="2700">3 Months - ₹2,700</option>
+        <option value="6 Months (₹5000)" data-fee="5000">6 Months - ₹5,000</option>
+      </select>
+    </div>
+    <button class="btn" onclick="submitAdmission()">Submit & Mark Entry</button>
+
+    <div class="link-row">
+      <button class="link-btn" onclick="showView('recoverView')">Pehle se member hain?</button>
+      <button class="link-btn" onclick="showView('guestView')">1-Day Trial / Guest</button>
+    </div>
+  </div>
+
+  <!-- 4. OLD MEMBER RECOVERY -->
+  <div id="recoverView" class="hidden">
+    <h3 style="margin-bottom:10px; font-size:17px;">Purana Account Link Karein</h3>
+    <p style="font-size:13px; color:#8b949e; margin-bottom:14px;">Apna registered mobile number dalein:</p>
+    <div class="form-group">
+      <input type="tel" id="recPhone" maxlength="10" placeholder="10-digit Mobile Number" />
+    </div>
+    <button class="btn" onclick="recoverMember()">Link & Mark Entry</button>
+    <button class="btn btn-secondary" onclick="showView('admissionView')">← Wapas Jaayein</button>
+  </div>
+
+  <!-- 5. GUEST / TRIAL FORM -->
+  <div id="guestView" class="hidden">
+    <h3 style="margin-bottom:14px; font-size:17px;">1-Day Trial / Guest Entry</h3>
+    <div class="form-group">
+      <label>Aapka Naam *</label>
+      <input type="text" id="gName" placeholder="Naam likhein" />
+    </div>
+    <div class="form-group">
+      <label>Mobile Number *</label>
+      <input type="tel" id="gPhone" maxlength="10" placeholder="10-digit Number" />
+    </div>
+    <div class="form-group">
+      <label>Kiske saath aaye hain? (Optional)</label>
+      <input type="text" id="gRef" placeholder="Dost ka naam ya Direct" />
+    </div>
+    <button class="btn" onclick="submitGuest()">Save Trial Entry</button>
+    <button class="btn btn-secondary" onclick="showView('admissionView')">← Wapas Jaayein</button>
+  </div>
+</div>
+
+<script>
+  const API_URL = "https://script.google.com/macros/s/AKfycbw9ImwlZzK9BKjSSO8LgFYbOGQC5jMFJkgY83lXFgZuyU7spZaUjUuutR9yFIyVEsv40Q/exec";
+  const STORAGE_KEY = "gfc_member_phone";
+
+  function showView(id) {
+    ["loadingView", "resultView", "admissionView", "recoverView", "guestView"].forEach(v => {
+      document.getElementById(v).classList.add("hidden");
+    });
+    document.getElementById(id).classList.remove("hidden");
+  }
+
+  function setLoading(text) {
+    document.getElementById("loadingText").innerText = text;
+    showView("loadingView");
+  }
+
+  function showResult(type, icon, title, msg, timeText, badgeText) {
+    const card = document.getElementById("passCard");
+    const badge = document.getElementById("statusBadge");
+    card.className = "pass-box " + (type === "green" ? "pass-green" : type === "red" ? "pass-red" : "pass-yellow");
+    badge.className = "badge " + (type === "green" ? "badge-green" : type === "red" ? "badge-red" : "badge-yellow");
+
+    document.getElementById("statusIcon").innerText = icon;
+    document.getElementById("statusTitle").innerText = title;
+    document.getElementById("statusMsg").innerText = msg;
+    document.getElementById("statusTime").innerText = timeText || "";
+    badge.innerText = badgeText || "";
+    badge.style.display = badgeText ? "inline-block" : "none";
+    showView("resultView");
+  }
+
+  function getGPS() {
+    return new Promise((resolve) => {
+      if (!navigator.geolocation) return resolve({ lat: "", lng: "" });
+      navigator.geolocation.getCurrentPosition(
+        (pos) => resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
+        () => resolve({ lat: "", lng: "" }),
+        { enableHighAccuracy: true, timeout: 6000 }
+      );
+    });
+  }
+
+  async function callAPI(params) {
+    const qs = new URLSearchParams(params).toString();
+    const res = await fetch(API_URL + "?" + qs);
+    return await res.json();
+  }
+
+  async function autoScan(phone) {
+    setLoading("Location aur Attendance verify ho rahi hai...");
+    const gps = await getGPS();
+    try {
+      const data = await callAPI({ action: "scanAttendance", phone: phone, lat: gps.lat, lng: gps.lng });
+
+      if (data.notice) {
+        const nb = document.getElementById("noticeBox");
+        nb.innerText = "📢 " + data.notice;
+        nb.style.display = "block";
+      }
+
+      if (data.status === "locked") {
+        showResult("red", "🔒", "System Locked", data.message, "", "Contact Owner");
+      } else if (data.status === "not_found") {
+        localStorage.removeItem(STORAGE_KEY);
+        showView("admissionView");
+      } else if (data.status === "error") {
+        showResult("red", "⚠️", "Entry Failed", data.message, "", "Try Again");
+      } else if (data.status === "already_in") {
+        const color = data.feeStatus === "Expired" ? "red" : "yellow";
+        showResult(color, "ℹ️", "Already Checked-IN", data.message, "Member: " + data.name, data.feeStatus === "Expired" ? "FEES EXPIRED" : "Active");
+      } else if (data.status === "done_today") {
+        showResult("green", "💪", "Workout Done!", data.message, "Member: " + data.name, "See you tomorrow");
+      } else if (data.status === "success") {
+        if (data.type === "CHECK_IN") {
+          const isExp = data.feeStatus === "Expired";
+          const isPend = data.feeStatus === "Pending";
+          const color = isExp ? "red" : isPend ? "yellow" : "green";
+          const icon = isExp ? "🚨" : "✅";
+          const badge = isExp ? "FEES EXPIRED - Pay Now" : isPend ? "Pending Approval" : `🔥 Streak: ${data.streak} | ${data.daysLeft} days left`;
+          showResult(color, icon, "Welcome, " + data.name + "!", "Check-IN Successful", "Time: " + data.time, badge);
+        } else if (data.type === "CHECK_OUT") {
+          showResult("green", "👋", "Check-OUT Done!", `Great workout, ${data.name}!`, `Exit: ${data.time} • Total: ${data.duration} min`, `🔥 Streak: ${data.streak}`);
+        }
+      }
+    } catch (e) {
+      showResult("red", "❌", "Network Error", "Internet check karke dobara scan karein.", "", "Offline");
+    }
+  }
+
+  async function submitAdmission() {
+    const name = document.getElementById("regName").value.trim();
+    const phone = document.getElementById("regPhone").value.trim();
+    const dob = document.getElementById("regDob").value;
+    const batch = document.getElementById("regBatch").value;
+    const planEl = document.getElementById("regPlan");
+    const plan = planEl.value;
+    const fee = planEl.options[planEl.selectedIndex].getAttribute("data-fee");
+
+    if (!name || phone.length < 10) return alert("Sahi naam aur 10-digit mobile number dalein!");
+
+    setLoading("Admission save ho raha hai...");
+    try {
+      const data = await callAPI({ action: "registerMember", name, phone, dob, batch, plan, fee });
+      if (data.status === "locked") {
+        showResult("red", "🔒", "System Locked", data.message, "", "Contact Owner");
+      } else if (data.status === "exists") {
+        localStorage.setItem(STORAGE_KEY, phone);
+        autoScan(phone);
+      } else if (data.status === "success") {
+        localStorage.setItem(STORAGE_KEY, phone);
+        showResult("yellow", "🎉", "Welcome, " + data.name + "!", data.message, "Day-1 Entry: " + data.time, "ID: " + data.memberId);
+      } else {
+        showResult("red", "⚠️", "Error", data.message, "", "Try Again");
+      }
+    } catch (e) {
+      showResult("red", "❌", "Network Error", "Internet check karein.", "", "");
+    }
+  }
+
+  function recoverMember() {
+    const phone = document.getElementById("recPhone").value.trim();
+    if (phone.length < 10) return alert("10-digit mobile number dalein!");
+    localStorage.setItem(STORAGE_KEY, phone);
+    autoScan(phone);
+  }
+
+  async function submitGuest() {
+    const name = document.getElementById("gName").value.trim();
+    const phone = document.getElementById("gPhone").value.trim();
+    const referredBy = document.getElementById("gRef").value.trim();
+    if (!name || phone.length < 10) return alert("Naam aur 10-digit number dalein!");
+
+    setLoading("Trial entry save ho rahi hai...");
+    try {
+      const data = await callAPI({ action: "guestEntry", name, phone, referredBy });
+      showResult("green", "🏋️", "Trial Entry Saved!", data.message, "Welcome to Gemini Fitness Club", "1-Day Trial");
+    } catch (e) {
+      showResult("red", "❌", "Network Error", "Internet check karein.", "", "");
+    }
+  }
+
+  // ON PAGE LOAD
+  window.onload = () => {
+    const savedPhone = localStorage.getItem(STORAGE_KEY);
+    if (savedPhone) {
+      autoScan(savedPhone);
+    } else {
+      showView("admissionView");
+    }
+  };
+</script>
+</body>
+</html>
