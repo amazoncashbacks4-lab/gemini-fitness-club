@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gemini Fitness Club - Live Display</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, sans-serif; }
+    body {
+      background: radial-gradient(circle at top, #121a24 0%, #070a0f 100%);
+      color: #ffffff;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 20px;
+      overflow-x: hidden;
+    }
+
+    /* Top Bar */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #1f2937;
+      padding-bottom: 14px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .brand {
+      font-size: 28px;
+      font-weight: 900;
+      letter-spacing: 1.5px;
+      color: #00e676;
+      text-transform: uppercase;
+      text-shadow: 0 0 18px rgba(0, 230, 118, 0.35);
+    }
+    .clock-box { text-align: right; }
+    .time { font-size: 26px; font-weight: 800; color: #f3f4f6; }
+    .date { font-size: 13px; color: #9ca3af; }
+
+    /* Birthday Banner */
+    .bday-banner {
+      background: linear-gradient(90deg, #ff4081, #ff9100);
+      color: #fff;
+      text-align: center;
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-size: 20px;
+      font-weight: 800;
+      margin-top: 14px;
+      display: none;
+      box-shadow: 0 0 24px rgba(255, 64, 129, 0.4);
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.015); }
+    }
+
+    /* Main Grid */
+    .main {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 24px;
+      margin: 22px 0;
+      flex: 1;
+      align-items: center;
+    }
+    @media (max-width: 768px) {
+      .main { grid-template-columns: 1fr; }
+      .brand { font-size: 22px; }
+      .time { font-size: 20px; }
+    }
+
+    /* Live Counter Card */
+    .counter-card {
+      background: rgba(22, 27, 34, 0.85);
+      border: 2px solid #00e676;
+      border-radius: 24px;
+      padding: 36px 20px;
+      text-align: center;
+      box-shadow: 0 0 40px rgba(0, 230, 118, 0.15);
+    }
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(0, 230, 118, 0.15);
+      color: #00e676;
+      padding: 6px 16px;
+      border-radius: 30px;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      margin-bottom: 12px;
+    }
+    .dot {
+      width: 10px; height: 10px;
+      background: #00e676;
+      border-radius: 50%;
+      box-shadow: 0 0 10px #00e676;
+      animation: blink 1.2s infinite;
+    }
+    @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.2; } }
+
+    .count-number {
+      font-size: 130px;
+      font-weight: 900;
+      line-height: 1;
+      color: #ffffff;
+      text-shadow: 0 0 30px rgba(0, 230, 118, 0.5);
+      margin: 10px 0;
+    }
+    .count-label {
+      font-size: 20px;
+      color: #9ca3af;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+
+    /* Leaderboard Card */
+    .board-card {
+      background: rgba(22, 27, 34, 0.85);
+      border: 1px solid #30363d;
+      border-radius: 24px;
+      padding: 24px;
+    }
+    .board-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: #ffd54f;
+      margin-bottom: 16px;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+    .rank-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #0d1117;
+      border: 1px solid #21262d;
+      padding: 14px 16px;
+      border-radius: 14px;
+      margin-bottom: 12px;
+    }
+    .rank-left { display: flex; align-items: center; gap: 12px; font-size: 18px; font-weight: 700; }
+    .medal { font-size: 24px; }
+    .streak-tag {
+      background: rgba(255, 145, 0, 0.15);
+      color: #ffab40;
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    /* Bottom Notice Bar */
+    .footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 14px;
+      padding: 12px 18px;
+      gap: 12px;
+    }
+    .notice-text {
+      font-size: 16px;
+      color: #ffd54f;
+      font-weight: 600;
+      flex: 1;
+    }
+    .fs-btn {
+      background: #21262d;
+      color: #c9d1d9;
+      border: 1px solid #30363d;
+      padding: 8px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 13px;
+    }
+
+    /* Lock Overlay */
+    #lockScreen {
+      position: fixed; inset: 0;
+      background: #0d1117;
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      z-index: 999;
+      text-align: center;
+      padding: 20px;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="lockScreen">
+    <div style="font-size:64px; margin-bottom:12px;">🔒</div>
+    <h1 style="color:#ff5252; margin-bottom:8px;">Display Paused</h1>
+    <p style="color:#9ca3af;">Subscription Expired. Please renew to continue.</p>
+  </div>
+
+  <!-- HEADER -->
+  <div class="header">
+    <div>
+      <div id="gymName" class="brand">GEMINI FITNESS CLUB</div>
+      <div style="font-size:13px; color:#8b949e;">Patkapur, Kanpur • Smart Gym System</div>
+    </div>
+    <div class="clock-box">
+      <div id="clockTime" class="time">--:-- --</div>
+      <div id="clockDate" class="date">Loading...</div>
+    </div>
+  </div>
+
+  <!-- BIRTHDAY BANNER -->
+  <div id="bdayBanner" class="bday-banner"></div>
+
+  <!-- MAIN CONTENT -->
+  <div class="main">
+    <div class="counter-card">
+      <div class="live-pill"><span class="dot"></span> LIVE IN GYM</div>
+      <div id="liveCount" class="count-number">0</div>
+      <div class="count-label">Members Working Out</div>
+    </div>
+
+    <div class="board-card">
+      <div class="board-title">🏆 Top Regular Members</div>
+      <div id="topList">
+        <div class="rank-item"><span style="color:#8b949e;">Loading leaderboard...</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER NOTICE -->
+  <div class="footer">
+    <div id="noticeText" class="notice-text">📢 Welcome to Gemini Fitness Club! Roz QR scan karna zaroori hai.</div>
+    <button class="fs-btn" onclick="toggleFullScreen()">⛶ Full Screen</button>
+  </div>
+
+  <script>
+    const API_URL = "https://script.google.com/macros/s/AKfycbzA0SIvpR8Wfv04PVmESP898pCuo_EkzVu2Ps9KFTTU01O5GWOL-I20KImfLdZdFePI1Q/exec";
+
+    function updateClock() {
+      const now = new Date();
+      document.getElementById("clockTime").innerText = now.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      document.getElementById("clockDate").innerText = now.toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "short", year: "numeric" });
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    function toggleFullScreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+
+    async function fetchDisplayData() {
+      try {
+        const res = await fetch(API_URL + "?action=getLiveDisplay", { method: "GET", redirect: "follow" });
+        const data = await res.json();
+
+        if (data.status === "locked") {
+          document.getElementById("lockScreen").style.display = "flex";
+          return;
+        }
+        document.getElementById("lockScreen").style.display = "none";
+
+        if (data.status === "ok") {
+          document.getElementById("gymName").innerText = data.gymName || "GEMINI FITNESS CLUB";
+          document.getElementById("liveCount").innerText = data.liveCount ?? 0;
+          if (data.notice) document.getElementById("noticeText").innerText = "📢 " + data.notice;
+
+          // Birthdays
+          const bdayEl = document.getElementById("bdayBanner");
+          if (data.birthdays && data.birthdays.length > 0) {
+            bdayEl.innerText = "🎂 Happy Birthday, " + data.birthdays.join(" & ") + "! 🎉";
+            bdayEl.style.display = "block";
+          } else {
+            bdayEl.style.display = "none";
+          }
+
+          // Top 3 Regulars
+          const medals = ["🥇", "🥈", "🥉"];
+          const listEl = document.getElementById("topList");
+          if (data.topRegulars && data.topRegulars.length > 0) {
+            listEl.innerHTML = data.topRegulars.map((m, idx) => `
+              <div class="rank-item">
+                <div class="rank-left">
+                  <span class="medal">${medals[idx] || "🏅"}</span>
+                  <span>${m.name}</span>
+                </div>
+                <span class="streak-tag">🔥 ${m.streak} Days</span>
+              </div>
+            `).join("");
+          } else {
+            listEl.innerHTML = `<div class="rank-item"><span style="color:#8b949e;">No members yet</span></div>`;
+          }
+        }
+      } catch (e) {
+        console.log("Display sync retrying...", e);
+      }
+    }
+
+    fetchDisplayData();
+    setInterval(fetchDisplayData, 15000); // Har 15 sec mein auto-refresh
+  </script>
+</body>
+</html>
