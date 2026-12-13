@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Gemini Fitness Club - Smart Entry</title>
+  <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, sans-serif; }
     body {
@@ -92,6 +93,23 @@
       font-size: 14px;
       padding: 11px;
     }
+    .btn-push {
+      background: linear-gradient(90deg, #ffd54f, #ffb300);
+      color: #0d1117;
+      margin-top: 12px;
+      font-size: 14px;
+      padding: 12px;
+    }
+    .push-active-pill {
+      margin-top: 12px;
+      background: rgba(0, 230, 118, 0.1);
+      border: 1px solid rgba(0, 230, 118, 0.4);
+      color: #00e676;
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+    }
     .link-row {
       display: flex;
       justify-content: space-between;
@@ -155,6 +173,13 @@
       <div id="statusTime" class="pass-meta"></div>
       <div id="statusBadge" class="badge badge-green"></div>
     </div>
+
+    <!-- DIRECT GYM ALERTS OPT-IN (ONLY FOR ADMITTED MEMBERS) -->
+    <div id="pushBox" class="hidden">
+      <button id="btnEnablePush" class="btn btn-push" onclick="enableGymAlerts()">🔔 Gym Updates & Chhuti Alerts ON Karein</button>
+      <div id="pushActivePill" class="push-active-pill hidden">🔔 Gym Alerts Active (Connected)</div>
+    </div>
+
     <button class="btn btn-secondary" onclick="location.reload()">🔄 Refresh / Scan Again</button>
   </div>
 
@@ -230,7 +255,84 @@
 
 <script>
   const API_URL = "https://script.google.com/macros/s/AKfycbzA0SIvpR8Wfv04PVmESP898pCuo_EkzVu2Ps9KFTTU01O5GWOL-I20KImfLdZdFePI1Q/exec";
+  const ONESIGNAL_APP_ID = "a48d4187-a88f-41da-8c89-6c446eb13519";
   const STORAGE_KEY = "gfc_member_phone";
+
+  let osInstance = null;
+  let currentMemberPhone = "";
+
+  function cleanPhone10(p) {
+    return String(p || "").replace(/\D/g, "").slice(-10);
+  }
+
+  // ONESIGNAL WEB PUSH INIT (GITHUB PAGES SUBPATH READY)
+  window.OneSignalDeferred = window.OneSignalDeferred || [];
+  OneSignalDeferred.push(async function(OneSignal) {
+    if (!ONESIGNAL_APP_ID || ONESIGNAL_APP_ID.indexOf("PASTE_") === 0) return;
+    try {
+      await OneSignal.init({
+        appId: ONESIGNAL_APP_ID,
+        serviceWorkerPath: "/gemini-fitness-club/OneSignalSDKWorker.js",
+        serviceWorkerParam: { scope: "/gemini-fitness-club/" }
+      });
+      osInstance = OneSignal;
+      const saved = cleanPhone10(currentMemberPhone || localStorage.getItem(STORAGE_KEY));
+      if (saved.length === 10 && OneSignal.Notifications.permission) {
+        await OneSignal.login("gfc_" + saved);
+      }
+      updatePushUI();
+    } catch (e) {
+      console.log("OneSignal init:", e);
+    }
+  });
+
+  function updatePushUI() {
+    const btn = document.getElementById("btnEnablePush");
+    const pill = document.getElementById("pushActivePill");
+    if (!osInstance) return;
+    if (osInstance.Notifications.permission) {
+      btn.classList.add("hidden");
+      pill.classList.remove("hidden");
+    } else {
+      btn.classList.remove("hidden");
+      pill.classList.add("hidden");
+    }
+  }
+
+  async function linkPushSilently(phone) {
+    const p = cleanPhone10(phone);
+    currentMemberPhone = p;
+    if (osInstance && p.length === 10 && osInstance.Notifications.permission) {
+      try {
+        await osInstance.login("gfc_" + p);
+      } catch (e) {}
+    }
+    updatePushUI();
+  }
+
+  async function enableGymAlerts() {
+    const btn = document.getElementById("btnEnablePush");
+    const p = cleanPhone10(currentMemberPhone || localStorage.getItem(STORAGE_KEY));
+    if (!osInstance) {
+      alert("Alerts load ho rahe hain — 2 second baad dobara tap karein (Chrome browser use karein).");
+      return;
+    }
+    btn.innerText = "⏳ Connecting...";
+    try {
+      await osInstance.Notifications.requestPermission();
+      if (osInstance.Notifications.permission) {
+        try { await osInstance.User.PushSubscription.optIn(); } catch (e) {}
+        if (p.length === 10) {
+          await osInstance.login("gfc_" + p);
+        }
+        updatePushUI();
+      } else {
+        btn.innerText = "⚠️ Chrome Settings se Notifications Allow Karein";
+      }
+    } catch (e) {
+      btn.innerText = "🔔 Gym Updates & Chhuti Alerts ON Karein";
+    }
+  }
 
   function showView(id) {
     ["loadingView", "resultView", "admissionView", "recoverView", "guestView"].forEach(v => {
@@ -244,7 +346,7 @@
     showView("loadingView");
   }
 
-  function showResult(type, icon, title, msg, timeText, badgeText) {
+  function showResult(type, icon, title, msg, timeText, badgeText, isAdmittedMember) {
     const card = document.getElementById("passCard");
     const badge = document.getElementById("statusBadge");
     card.className = "pass-box " + (type === "green" ? "pass-green" : type === "red" ? "pass-red" : "pass-yellow");
@@ -256,6 +358,14 @@
     document.getElementById("statusTime").innerText = timeText || "";
     badge.innerText = badgeText || "";
     badge.style.display = badgeText ? "inline-block" : "none";
+
+    const pushBox = document.getElementById("pushBox");
+    if (isAdmittedMember && ONESIGNAL_APP_ID.indexOf("PASTE_") !== 0) {
+      pushBox.classList.remove("hidden");
+      updatePushUI();
+    } else {
+      pushBox.classList.add("hidden");
+    }
     showView("resultView");
   }
 
@@ -297,37 +407,40 @@
       }
 
       if (data.status === "locked") {
-        showResult("red", "🔒", "System Locked", data.message, "", "Contact Owner");
+        showResult("red", "🔒", "System Locked", data.message, "", "Contact Owner", false);
       } else if (data.status === "not_found") {
         localStorage.removeItem(STORAGE_KEY);
         showView("admissionView");
       } else if (data.status === "error") {
-        showResult("red", "⚠️", "Entry Failed", data.message, "", "Try Again");
+        showResult("red", "⚠️", "Entry Failed", data.message, "", "Try Again", false);
       } else if (data.status === "already_in") {
+        linkPushSilently(phone);
         const color = data.feeStatus === "Expired" ? "red" : "yellow";
-        showResult(color, "ℹ️", "Already Checked-IN", data.message, "Member: " + data.name, data.feeStatus === "Expired" ? "FEES EXPIRED" : "Active");
+        showResult(color, "ℹ️", "Already Checked-IN", data.message, "Member: " + data.name, data.feeStatus === "Expired" ? "FEES EXPIRED" : "Active", true);
       } else if (data.status === "done_today") {
-        showResult("green", "💪", "Workout Done!", data.message, "Member: " + data.name, "See you tomorrow");
+        linkPushSilently(phone);
+        showResult("green", "💪", "Workout Done!", data.message, "Member: " + data.name, "See you tomorrow", true);
       } else if (data.status === "success") {
+        linkPushSilently(phone);
         if (data.type === "CHECK_IN") {
           const isExp = data.feeStatus === "Expired";
           const isPend = data.feeStatus === "Pending";
           const color = isExp ? "red" : isPend ? "yellow" : "green";
           const icon = isExp ? "🚨" : "✅";
           const badge = isExp ? "FEES EXPIRED - Pay Now" : isPend ? "Pending Approval" : `🔥 Streak: ${data.streak} | ${data.daysLeft} days left`;
-          showResult(color, icon, "Welcome, " + data.name + "!", "Check-IN Successful", "Time: " + data.time, badge);
+          showResult(color, icon, "Welcome, " + data.name + "!", "Check-IN Successful", "Time: " + data.time, badge, true);
         } else if (data.type === "CHECK_OUT") {
-          showResult("green", "👋", "Check-OUT Done!", `Great workout, ${data.name}!`, `Exit: ${data.time} • Total: ${data.duration} min`, `🔥 Streak: ${data.streak}`);
+          showResult("green", "👋", "Check-OUT Done!", `Great workout, ${data.name}!`, `Exit: ${data.time} • Total: ${data.duration} min`, `🔥 Streak: ${data.streak}`, true);
         }
       }
     } catch (e) {
-      showResult("red", "❌", "Error", e.message, "", "Try Again");
+      showResult("red", "❌", "Error", e.message, "", "Try Again", false);
     }
   }
 
   async function submitAdmission() {
     const name = document.getElementById("regName").value.trim();
-    const phone = document.getElementById("regPhone").value.trim();
+    const phone = cleanPhone10(document.getElementById("regPhone").value.trim());
     const dob = document.getElementById("regDob").value;
     const batch = document.getElementById("regBatch").value;
     const planEl = document.getElementById("regPlan");
@@ -340,23 +453,24 @@
     try {
       const data = await callAPI({ action: "registerMember", name, phone, dob, batch, plan, fee });
       if (data.status === "locked") {
-        showResult("red", "🔒", "System Locked", data.message, "", "Contact Owner");
+        showResult("red", "🔒", "System Locked", data.message, "", "Contact Owner", false);
       } else if (data.status === "exists") {
         localStorage.setItem(STORAGE_KEY, phone);
         autoScan(phone);
       } else if (data.status === "success") {
         localStorage.setItem(STORAGE_KEY, phone);
-        showResult("yellow", "🎉", "Welcome, " + data.name + "!", data.message, "Day-1 Entry: " + data.time, "ID: " + data.memberId);
+        linkPushSilently(phone);
+        showResult("yellow", "🎉", "Welcome, " + data.name + "!", data.message, "Day-1 Entry: " + data.time, "ID: " + data.memberId, true);
       } else {
-        showResult("red", "⚠️", "Error", data.message, "", "Try Again");
+        showResult("red", "⚠️", "Error", data.message, "", "Try Again", false);
       }
     } catch (e) {
-      showResult("red", "❌", "Error", e.message, "", "Try Again");
+      showResult("red", "❌", "Error", e.message, "", "Try Again", false);
     }
   }
 
   function recoverMember() {
-    const phone = document.getElementById("recPhone").value.trim();
+    const phone = cleanPhone10(document.getElementById("recPhone").value.trim());
     if (phone.length < 10) return alert("10-digit mobile number dalein!");
     localStorage.setItem(STORAGE_KEY, phone);
     autoScan(phone);
@@ -364,23 +478,22 @@
 
   async function submitGuest() {
     const name = document.getElementById("gName").value.trim();
-    const phone = document.getElementById("gPhone").value.trim();
+    const phone = cleanPhone10(document.getElementById("gPhone").value.trim());
     const referredBy = document.getElementById("gRef").value.trim();
     if (!name || phone.length < 10) return alert("Naam aur 10-digit number dalein!");
 
     setLoading("Trial entry save ho rahi hai...");
     try {
       const data = await callAPI({ action: "guestEntry", name, phone, referredBy });
-      showResult("green", "🏋️", "Trial Entry Saved!", data.message, "Welcome to Gemini Fitness Club", "1-Day Trial");
+      showResult("green", "🏋️", "Trial Entry Saved!", data.message, "Welcome to Gemini Fitness Club", "1-Day Trial", false);
     } catch (e) {
-      showResult("red", "❌", "Error", e.message, "", "Try Again");
+      showResult("red", "❌", "Error", e.message, "", "Try Again", false);
     }
   }
 
-  // ON PAGE LOAD
   window.onload = () => {
-    const savedPhone = localStorage.getItem(STORAGE_KEY);
-    if (savedPhone) {
+    const savedPhone = cleanPhone10(localStorage.getItem(STORAGE_KEY));
+    if (savedPhone.length === 10) {
       autoScan(savedPhone);
     } else {
       showView("admissionView");
