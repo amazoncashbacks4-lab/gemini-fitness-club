@@ -8,7 +8,7 @@
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, sans-serif; }
     body {
-      background: #0d1117;
+      background: radial-gradient(circle at top, #0d2b30 0%, #070c10 60%);
       color: #ffffff;
       min-height: 100vh;
       display: flex;
@@ -19,28 +19,54 @@
     .card {
       width: 100%;
       max-width: 420px;
-      background: #161b22;
-      border: 1px solid #30363d;
-      border-radius: 18px;
+      background: linear-gradient(145deg, #101a22, #0b1218);
+      border: 1px solid #1e3442;
+      border-radius: 20px;
       padding: 24px 20px;
-      box-shadow: 0 12px 32px rgba(0,0,0,0.6);
+      box-shadow: 0 14px 36px rgba(0,0,0,0.7), 0 0 24px rgba(28,224,216,0.08);
       text-align: center;
     }
+    .logo-ring {
+      width: 82px;
+      height: 82px;
+      margin: 0 auto 12px;
+      border-radius: 50%;
+      padding: 3px;
+      background: linear-gradient(135deg, #1ce0d8, #0e9698);
+      box-shadow: 0 0 18px rgba(28,224,216,0.3);
+      overflow: hidden;
+    }
+    .logo-ring img {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      transform: scale(1.18);
+      display: block;
+    }
     .brand {
-      font-size: 22px;
+      font-size: 21px;
       font-weight: 800;
-      letter-spacing: 0.5px;
-      color: #00e676;
-      margin-bottom: 4px;
+      letter-spacing: 0.7px;
+      color: #1ce0d8;
+      margin-bottom: 3px;
       text-transform: uppercase;
     }
-    .sub { font-size: 12px; color: #8b949e; margin-bottom: 20px; }
+    .tagline {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      color: #f5c451;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+    }
+    .sub { font-size: 11.5px; color: #7e93a1; margin-bottom: 18px; }
     .notice-box {
-      background: rgba(255, 193, 7, 0.12);
-      border: 1px solid rgba(255, 193, 7, 0.4);
-      color: #ffd54f;
+      background: rgba(245, 196, 81, 0.12);
+      border: 1px solid rgba(245, 196, 81, 0.45);
+      color: #f5c451;
       padding: 10px;
-      border-radius: 10px;
+      border-radius: 12px;
       font-size: 13px;
       margin-bottom: 16px;
       display: none;
@@ -48,35 +74,35 @@
     .hidden { display: none !important; }
     .spinner {
       width: 48px; height: 48px;
-      border: 4px solid #30363d;
-      border-top: 4px solid #00e676;
+      border: 4px solid #1a2d38;
+      border-top: 4px solid #1ce0d8;
       border-radius: 50%;
       animation: spin 0.9s linear infinite;
       margin: 24px auto 14px;
     }
     @keyframes spin { 100% { transform: rotate(360deg); } }
     .form-group { text-align: left; margin-bottom: 14px; }
-    label { display: block; font-size: 12px; color: #8b949e; margin-bottom: 6px; }
+    label { display: block; font-size: 12px; color: #8fa6b5; margin-bottom: 6px; }
     input, select {
       width: 100%;
       padding: 12px;
-      border-radius: 10px;
-      border: 1px solid #30363d;
-      background: #0d1117;
+      border-radius: 12px;
+      border: 1px solid #203542;
+      background: #070c10;
       color: #fff;
       font-size: 15px;
       outline: none;
     }
-    input:focus, select:focus { border-color: #00e676; }
+    input:focus, select:focus { border-color: #1ce0d8; }
     .btn {
       width: 100%;
       padding: 14px;
       border: none;
-      border-radius: 12px;
-      background: #00e676;
-      color: #0d1117;
+      border-radius: 14px;
+      background: linear-gradient(90deg, #1ce0d8, #0e9698);
+      color: #041416;
       font-size: 16px;
-      font-weight: 700;
+      font-weight: 800;
       cursor: pointer;
       margin-top: 8px;
       display: block;
@@ -84,40 +110,41 @@
     }
     .btn:active { transform: scale(0.98); }
     .btn-secondary {
-      background: #21262d;
-      color: #c9d1d9;
-      border: 1px solid #30363d;
+      background: #121c24;
+      color: #cbd5e1;
+      border: 1px solid #223644;
       margin-top: 10px;
       font-size: 14px;
       padding: 11px;
+      font-weight: 700;
     }
     .btn-push {
-      background: linear-gradient(90deg, #ffd54f, #ffb300);
-      color: #0d1117;
+      background: linear-gradient(90deg, #f5c451, #d49b1e);
+      color: #070c10;
       margin-top: 12px;
       font-size: 14px;
       padding: 12px;
     }
     .btn-upi {
-      background: linear-gradient(90deg, #00e676, #00c853);
-      color: #0d1117;
+      background: linear-gradient(90deg, #1ce0d8, #0e9698);
+      color: #041416;
       margin-top: 12px;
       font-size: 15px;
       padding: 13px;
-      box-shadow: 0 4px 16px rgba(0, 230, 118, 0.25);
+      box-shadow: 0 4px 18px rgba(28, 224, 216, 0.28);
     }
     .upi-hint {
       font-size: 11px;
-      color: #8b949e;
+      color: #7e93a1;
       margin-top: 5px;
     }
     .push-active-pill {
       margin-top: 12px;
-      background: rgba(0, 230, 118, 0.1);
-      border: 1px solid rgba(0, 230, 118, 0.4);
-      color: #00e676;
+      background: rgba(28, 224, 216, 0.1);
+      border: 1px solid rgba(28, 224, 216, 0.45);
+      color: #1ce0d8;
       padding: 9px 12px;
-      border-radius: 10px;
+      border-radius: 12px;
       font-size: 13px;
       font-weight: 700;
     }
@@ -130,35 +157,35 @@
     .link-btn {
       background: none;
       border: none;
-      color: #58a6ff;
+      color: #1ce0d8;
       cursor: pointer;
       text-decoration: underline;
       font-size: 13px;
     }
-    .status-icon { font-size: 56px; margin-bottom: 10px; }
+    .status-icon { font-size: 54px; margin-bottom: 10px; }
     .pass-box {
-      border-radius: 14px;
+      border-radius: 16px;
       padding: 18px;
       margin-top: 10px;
     }
-    .pass-green { background: rgba(0, 230, 118, 0.12); border: 2px solid #00e676; }
+    .pass-green { background: rgba(28, 224, 216, 0.11); border: 2px solid #1ce0d8; }
     .pass-red { background: rgba(255, 82, 82, 0.14); border: 2px solid #ff5252; }
-    .pass-yellow { background: rgba(255, 193, 7, 0.14); border: 2px solid #ffc107; }
+    .pass-yellow { background: rgba(245, 196, 81, 0.13); border: 2px solid #f5c451; }
     .pass-blue { background: rgba(88, 166, 255, 0.14); border: 2px solid #58a6ff; }
     .pass-title { font-size: 20px; font-weight: 800; margin-bottom: 6px; }
-    .pass-meta { font-size: 14px; color: #c9d1d9; margin: 5px 0; }
+    .pass-meta { font-size: 14px; color: #cbd5e1; margin: 5px 0; }
     .badge {
       display: inline-block;
-      padding: 5px 12px;
+      padding: 5px 13px;
       border-radius: 20px;
       font-size: 13px;
-      font-weight: 700;
+      font-weight: 800;
       margin-top: 8px;
     }
-    .badge-green { background: #00e676; color: #0d1117; }
+    .badge-green { background: #1ce0d8; color: #041416; }
     .badge-red { background: #ff5252; color: #fff; }
-    .badge-yellow { background: #ffc107; color: #0d1117; }
-    .badge-blue { background: #58a6ff; color: #0d1117; }
+    .badge-yellow { background: #f5c451; color: #070c10; }
+    .badge-blue { background: #58a6ff; color: #070c10; }
 
     /* MEMBER SELF-CARD */
     .self-card {
@@ -169,9 +196,9 @@
       text-align: left;
     }
     .self-tile {
-      background: #0d1117;
-      border: 1px solid #30363d;
-      border-radius: 10px;
+      background: #070c10;
+      border: 1px solid #1e3442;
+      border-radius: 12px;
       padding: 10px 12px;
     }
     .self-tile.full { grid-column: span 2; }
@@ -180,14 +207,18 @@
       background: rgba(255, 82, 82, 0.12);
       border: 1px solid #ff5252;
     }
-    .self-lbl { font-size: 10px; color: #8b949e; text-transform: uppercase; letter-spacing: 0.6px; }
+    .self-lbl { font-size: 10px; color: #7e93a1; text-transform: uppercase; letter-spacing: 0.6px; }
     .self-val { font-size: 14px; font-weight: 700; color: #ffffff; margin-top: 3px; }
   </style>
 </head>
 <body>
 
 <div class="card">
+  <div class="logo-ring">
+    <img src="gfc_logo.jpg" alt="GFC" onerror="this.parentElement.style.display='none'" />
+  </div>
   <div class="brand">Gemini Fitness Club</div>
+  <div class="tagline">FITNESS | POWER | PASSION</div>
   <div class="sub">19/54, Behind Ganesh Mandir, Patkapur, Kanpur</div>
 
   <div id="noticeBox" class="notice-box"></div>
@@ -195,7 +226,7 @@
   <!-- 1. LOADING SCREEN -->
   <div id="loadingView">
     <div class="spinner"></div>
-    <p id="loadingText" style="color:#8b949e; font-size:14px;">Aapki entry check ho rahi hai...</p>
+    <p id="loadingText" style="color:#8fa6b5; font-size:14px;">Aapki entry check ho rahi hai...</p>
   </div>
 
   <!-- 2. RESULT / PASS + SELF-CARD SCREEN -->
@@ -289,7 +320,7 @@
   <!-- 4. OLD MEMBER RECOVERY -->
   <div id="recoverView" class="hidden">
     <h3 style="margin-bottom:10px; font-size:17px;">Purana Account Link Karein</h3>
-    <p style="font-size:13px; color:#8b949e; margin-bottom:14px;">Apna registered mobile number dalein:</p>
+    <p style="font-size:13px; color:#8fa6b5; margin-bottom:14px;">Apna registered mobile number dalein:</p>
     <div class="form-group">
       <input type="tel" id="recPhone" maxlength="10" placeholder="10-digit Mobile Number" />
     </div>
@@ -531,7 +562,6 @@
       } else if (data.status === "error") {
         showResult("red", "⚠️", "Entry Failed", data.message, "", "Try Again", false);
       } else if (data.status === "gps_blocked") {
-        // Check-IN blocked outside 80m, par Self-Card + UPI Pay ghar se bhi chalega!
         linkPushSilently(phone);
         const fs = (data.feeStatus || "").toLowerCase();
         const dueAmt = Number(data.dueAmount || 0);
