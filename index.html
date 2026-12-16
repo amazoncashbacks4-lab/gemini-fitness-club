@@ -46,8 +46,6 @@
       display: none;
     }
     .hidden { display: none !important; }
-
-    /* Loader */
     .spinner {
       width: 48px; height: 48px;
       border: 4px solid #30363d;
@@ -57,8 +55,6 @@
       margin: 24px auto 14px;
     }
     @keyframes spin { 100% { transform: rotate(360deg); } }
-
-    /* Form */
     .form-group { text-align: left; margin-bottom: 14px; }
     label { display: block; font-size: 12px; color: #8b949e; margin-bottom: 6px; }
     input, select {
@@ -83,6 +79,8 @@
       font-weight: 700;
       cursor: pointer;
       margin-top: 8px;
+      display: block;
+      text-decoration: none;
     }
     .btn:active { transform: scale(0.98); }
     .btn-secondary {
@@ -99,6 +97,19 @@
       margin-top: 12px;
       font-size: 14px;
       padding: 12px;
+    }
+    .btn-upi {
+      background: linear-gradient(90deg, #00e676, #00c853);
+      color: #0d1117;
+      margin-top: 12px;
+      font-size: 15px;
+      padding: 13px;
+      box-shadow: 0 4px 16px rgba(0, 230, 118, 0.25);
+    }
+    .upi-hint {
+      font-size: 11px;
+      color: #8b949e;
+      margin-top: 5px;
     }
     .push-active-pill {
       margin-top: 12px;
@@ -124,8 +135,6 @@
       text-decoration: underline;
       font-size: 13px;
     }
-
-    /* Pass / Status Card */
     .status-icon { font-size: 56px; margin-bottom: 10px; }
     .pass-box {
       border-radius: 14px;
@@ -135,6 +144,7 @@
     .pass-green { background: rgba(0, 230, 118, 0.12); border: 2px solid #00e676; }
     .pass-red { background: rgba(255, 82, 82, 0.14); border: 2px solid #ff5252; }
     .pass-yellow { background: rgba(255, 193, 7, 0.14); border: 2px solid #ffc107; }
+    .pass-blue { background: rgba(88, 166, 255, 0.14); border: 2px solid #58a6ff; }
     .pass-title { font-size: 20px; font-weight: 800; margin-bottom: 6px; }
     .pass-meta { font-size: 14px; color: #c9d1d9; margin: 5px 0; }
     .badge {
@@ -148,6 +158,25 @@
     .badge-green { background: #00e676; color: #0d1117; }
     .badge-red { background: #ff5252; color: #fff; }
     .badge-yellow { background: #ffc107; color: #0d1117; }
+    .badge-blue { background: #58a6ff; color: #0d1117; }
+
+    /* MEMBER SELF-CARD */
+    .self-card {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 12px;
+      text-align: left;
+    }
+    .self-tile {
+      background: #0d1117;
+      border: 1px solid #30363d;
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .self-tile.full { grid-column: span 2; }
+    .self-lbl { font-size: 10px; color: #8b949e; text-transform: uppercase; letter-spacing: 0.6px; }
+    .self-val { font-size: 14px; font-weight: 700; color: #ffffff; margin-top: 3px; }
   </style>
 </head>
 <body>
@@ -164,7 +193,7 @@
     <p id="loadingText" style="color:#8b949e; font-size:14px;">Aapki entry check ho rahi hai...</p>
   </div>
 
-  <!-- 2. RESULT / GREEN PASS SCREEN -->
+  <!-- 2. RESULT / PASS + SELF-CARD SCREEN -->
   <div id="resultView" class="hidden">
     <div id="passCard" class="pass-box pass-green">
       <div id="statusIcon" class="status-icon">✅</div>
@@ -174,9 +203,31 @@
       <div id="statusBadge" class="badge badge-green"></div>
     </div>
 
-    <!-- DIRECT GYM ALERTS OPT-IN (ONLY FOR ADMITTED MEMBERS) -->
+    <!-- MEMBER SELF-CARD -->
+    <div id="selfCardBox" class="self-card hidden">
+      <div class="self-tile">
+        <div class="self-lbl">📅 Valid Till</div>
+        <div id="scExpiry" class="self-val">--</div>
+      </div>
+      <div class="self-tile">
+        <div class="self-lbl">🔥 Is Mahine Visits</div>
+        <div id="scVisits" class="self-val">0 Days</div>
+      </div>
+      <div class="self-tile full">
+        <div class="self-lbl">🏋️ Active Plan</div>
+        <div id="scPlan" class="self-val">--</div>
+      </div>
+    </div>
+
+    <!-- DIRECT 1-TAP UPI PAYMENT (SHOWN WHEN EXPIRED / PENDING / EXPIRING IN 5 DAYS) -->
+    <div id="upiPayBox" class="hidden">
+      <a id="btnUpiPay" class="btn btn-upi" href="#">💳 Pay Fees via UPI (GPay / PhonePe)</a>
+      <div class="upi-hint">Payment ke baad receipt/screenshot reception par dikhayein.</div>
+    </div>
+
+    <!-- DIRECT GYM ALERTS OPT-IN -->
     <div id="pushBox" class="hidden">
-      <button id="btnEnablePush" class="btn btn-push" onclick="enableGymAlerts()">🔔 Gym Updates & Chhuti Alerts ON Karein</button>
+      <button id="btnEnablePush" class="btn btn-push" onclick="enableGymAlerts()">🔔 Gym Updates &amp; Chhuti Alerts ON Karein</button>
       <div id="pushActivePill" class="push-active-pill hidden">🔔 Gym Alerts Active (Connected)</div>
     </div>
 
@@ -214,7 +265,7 @@
         <option value="6 Months (₹5000)" data-fee="5000">6 Months - ₹5,000</option>
       </select>
     </div>
-    <button class="btn" onclick="submitAdmission()">Submit & Mark Entry</button>
+    <button class="btn" onclick="submitAdmission()">Submit &amp; Mark Entry</button>
 
     <div class="link-row">
       <button class="link-btn" onclick="showView('recoverView')">Pehle se member hain?</button>
@@ -229,7 +280,7 @@
     <div class="form-group">
       <input type="tel" id="recPhone" maxlength="10" placeholder="10-digit Mobile Number" />
     </div>
-    <button class="btn" onclick="recoverMember()">Link & Mark Entry</button>
+    <button class="btn" onclick="recoverMember()">Link &amp; Mark Entry</button>
     <button class="btn btn-secondary" onclick="showView('admissionView')">← Wapas Jaayein</button>
   </div>
 
@@ -265,10 +316,15 @@
     return String(p || "").replace(/\D/g, "").slice(-10);
   }
 
-  // ONESIGNAL WEB PUSH INIT (GITHUB PAGES SUBPATH READY)
+  function formatNiceDate(iso) {
+    if (!iso || !/^\d{4}-\d{2}-\d{2}/.test(iso)) return "--";
+    const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    const parts = iso.substring(0, 10).split("-");
+    return `${parts[2]} ${months[parseInt(parts[1], 10) - 1]} ${parts[0]}`;
+  }
+
   window.OneSignalDeferred = window.OneSignalDeferred || [];
   OneSignalDeferred.push(async function(OneSignal) {
-    if (!ONESIGNAL_APP_ID || ONESIGNAL_APP_ID.indexOf("PASTE_") === 0) return;
     try {
       await OneSignal.init({
         appId: ONESIGNAL_APP_ID,
@@ -346,11 +402,46 @@
     showView("loadingView");
   }
 
-  function showResult(type, icon, title, msg, timeText, badgeText, isAdmittedMember) {
+  function renderSelfCardAndUpi(data) {
+    const scBox = document.getElementById("selfCardBox");
+    const upiBox = document.getElementById("upiPayBox");
+
+    if (!data || !data.expiryDate) {
+      scBox.classList.add("hidden");
+      upiBox.classList.add("hidden");
+      return;
+    }
+
+    document.getElementById("scExpiry").innerText = formatNiceDate(data.expiryDate);
+    document.getElementById("scVisits").innerText = (data.monthVisits || 0) + " Days";
+    document.getElementById("scPlan").innerText = data.plan || "Standard Plan";
+    scBox.classList.remove("hidden");
+
+    const upiId = (data.upiId || "").trim();
+    const fs = (data.feeStatus || "").toLowerCase();
+    const dLeft = typeof data.daysLeft === "number" ? data.daysLeft : 99;
+    const shouldShowUpi = upiId && fs !== "frozen" && (fs === "expired" || fs === "pending" || dLeft <= 5);
+
+    if (shouldShowUpi) {
+      const amt = data.feeAmount || 1000;
+      const gName = data.gymName || "Gemini Fitness Club";
+      const note = "Gym Fees - " + (data.name || "Member");
+      const upiUrl = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(gName)}&am=${encodeURIComponent(amt)}&cu=INR&tn=${encodeURIComponent(note)}`;
+      const btn = document.getElementById("btnUpiPay");
+      btn.href = upiUrl;
+      btn.innerText = `💳 Pay ₹${amt} via UPI (GPay / PhonePe)`;
+      upiBox.classList.remove("hidden");
+    } else {
+      upiBox.classList.add("hidden");
+    }
+  }
+
+  function showResult(type, icon, title, msg, timeText, badgeText, isAdmittedMember, selfData) {
     const card = document.getElementById("passCard");
     const badge = document.getElementById("statusBadge");
-    card.className = "pass-box " + (type === "green" ? "pass-green" : type === "red" ? "pass-red" : "pass-yellow");
-    badge.className = "badge " + (type === "green" ? "badge-green" : type === "red" ? "badge-red" : "badge-yellow");
+    const cls = type === "green" ? "green" : type === "red" ? "red" : type === "blue" ? "blue" : "yellow";
+    card.className = "pass-box pass-" + cls;
+    badge.className = "badge badge-" + cls;
 
     document.getElementById("statusIcon").innerText = icon;
     document.getElementById("statusTitle").innerText = title;
@@ -359,8 +450,10 @@
     badge.innerText = badgeText || "";
     badge.style.display = badgeText ? "inline-block" : "none";
 
+    renderSelfCardAndUpi(isAdmittedMember ? selfData : null);
+
     const pushBox = document.getElementById("pushBox");
-    if (isAdmittedMember && ONESIGNAL_APP_ID.indexOf("PASTE_") !== 0) {
+    if (isAdmittedMember) {
       pushBox.classList.remove("hidden");
       updatePushUI();
     } else {
@@ -413,13 +506,16 @@
         showView("admissionView");
       } else if (data.status === "error") {
         showResult("red", "⚠️", "Entry Failed", data.message, "", "Try Again", false);
+      } else if (data.status === "frozen") {
+        linkPushSilently(phone);
+        showResult("blue", "❄️", "Plan Frozen (Hold)", data.message, "Member: " + data.name, "Contact Reception to Resume", true, data);
       } else if (data.status === "already_in") {
         linkPushSilently(phone);
         const color = data.feeStatus === "Expired" ? "red" : "yellow";
-        showResult(color, "ℹ️", "Already Checked-IN", data.message, "Member: " + data.name, data.feeStatus === "Expired" ? "FEES EXPIRED" : "Active", true);
+        showResult(color, "ℹ️", "Already Checked-IN", data.message, "Member: " + data.name, data.feeStatus === "Expired" ? "FEES EXPIRED" : "Active", true, data);
       } else if (data.status === "done_today") {
         linkPushSilently(phone);
-        showResult("green", "💪", "Workout Done!", data.message, "Member: " + data.name, "See you tomorrow", true);
+        showResult("green", "💪", "Workout Done!", data.message, "Member: " + data.name, "See you tomorrow", true, data);
       } else if (data.status === "success") {
         linkPushSilently(phone);
         if (data.type === "CHECK_IN") {
@@ -428,9 +524,9 @@
           const color = isExp ? "red" : isPend ? "yellow" : "green";
           const icon = isExp ? "🚨" : "✅";
           const badge = isExp ? "FEES EXPIRED - Pay Now" : isPend ? "Pending Approval" : `🔥 Streak: ${data.streak} | ${data.daysLeft} days left`;
-          showResult(color, icon, "Welcome, " + data.name + "!", "Check-IN Successful", "Time: " + data.time, badge, true);
+          showResult(color, icon, "Welcome, " + data.name + "!", "Check-IN Successful", "Time: " + data.time, badge, true, data);
         } else if (data.type === "CHECK_OUT") {
-          showResult("green", "👋", "Check-OUT Done!", `Great workout, ${data.name}!`, `Exit: ${data.time} • Total: ${data.duration} min`, `🔥 Streak: ${data.streak}`, true);
+          showResult("green", "👋", "Check-OUT Done!", `Great workout, ${data.name}!`, `Exit: ${data.time} • Total: ${data.duration} min`, `🔥 Streak: ${data.streak}`, true, data);
         }
       }
     } catch (e) {
@@ -460,7 +556,7 @@
       } else if (data.status === "success") {
         localStorage.setItem(STORAGE_KEY, phone);
         linkPushSilently(phone);
-        showResult("yellow", "🎉", "Welcome, " + data.name + "!", data.message, "Day-1 Entry: " + data.time, "ID: " + data.memberId, true);
+        showResult("yellow", "🎉", "Welcome, " + data.name + "!", data.message, "Day-1 Entry: " + data.time, "ID: " + data.memberId, true, data);
       } else {
         showResult("red", "⚠️", "Error", data.message, "", "Try Again", false);
       }
