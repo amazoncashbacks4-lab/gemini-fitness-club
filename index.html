@@ -175,6 +175,11 @@
       padding: 10px 12px;
     }
     .self-tile.full { grid-column: span 2; }
+    .self-tile.due-tile {
+      grid-column: span 2;
+      background: rgba(255, 82, 82, 0.12);
+      border: 1px solid #ff5252;
+    }
     .self-lbl { font-size: 10px; color: #8b949e; text-transform: uppercase; letter-spacing: 0.6px; }
     .self-val { font-size: 14px; font-weight: 700; color: #ffffff; margin-top: 3px; }
   </style>
@@ -217,9 +222,13 @@
         <div class="self-lbl">🏋️ Active Plan</div>
         <div id="scPlan" class="self-val">--</div>
       </div>
+      <div id="scDueTile" class="self-tile due-tile hidden">
+        <div class="self-lbl" style="color:#ff8a80;">⚠️ Baaki Balance Due</div>
+        <div id="scDueVal" class="self-val" style="color:#ff5252;">₹0</div>
+      </div>
     </div>
 
-    <!-- DIRECT 1-TAP UPI PAYMENT (SHOWN WHEN EXPIRED / PENDING / EXPIRING IN 5 DAYS) -->
+    <!-- DIRECT 1-TAP UPI PAYMENT -->
     <div id="upiPayBox" class="hidden">
       <a id="btnUpiPay" class="btn btn-upi" href="#">💳 Pay Fees via UPI (GPay / PhonePe)</a>
       <div class="upi-hint">Payment ke baad receipt/screenshot reception par dikhayein.</div>
@@ -264,6 +273,10 @@
         <option value="3 Months (₹2700)" data-fee="2700">3 Months - ₹2,700</option>
         <option value="6 Months (₹5000)" data-fee="5000">6 Months - ₹5,000</option>
       </select>
+    </div>
+    <div class="form-group">
+      <label>🎁 Dost ka Mobile / ID (Referral Bonus +7 Free Days • Optional)</label>
+      <input type="text" id="regRef" placeholder="Agar kisi member ne bheja hai toh unka number" />
     </div>
     <button class="btn" onclick="submitAdmission()">Submit &amp; Mark Entry</button>
 
@@ -405,6 +418,7 @@
   function renderSelfCardAndUpi(data) {
     const scBox = document.getElementById("selfCardBox");
     const upiBox = document.getElementById("upiPayBox");
+    const dueTile = document.getElementById("scDueTile");
 
     if (!data || !data.expiryDate) {
       scBox.classList.add("hidden");
@@ -415,21 +429,31 @@
     document.getElementById("scExpiry").innerText = formatNiceDate(data.expiryDate);
     document.getElementById("scVisits").innerText = (data.monthVisits || 0) + " Days";
     document.getElementById("scPlan").innerText = data.plan || "Standard Plan";
+
+    const dueAmt = Number(data.dueAmount || 0);
+    if (dueAmt > 0) {
+      document.getElementById("scDueVal").innerText = "₹" + dueAmt + " Baaki";
+      dueTile.classList.remove("hidden");
+    } else {
+      dueTile.classList.add("hidden");
+    }
     scBox.classList.remove("hidden");
 
     const upiId = (data.upiId || "").trim();
     const fs = (data.feeStatus || "").toLowerCase();
     const dLeft = typeof data.daysLeft === "number" ? data.daysLeft : 99;
-    const shouldShowUpi = upiId && fs !== "frozen" && (fs === "expired" || fs === "pending" || dLeft <= 5);
+    const needRenewalPay = fs !== "frozen" && (fs === "expired" || fs === "pending" || dLeft <= 5);
 
-    if (shouldShowUpi) {
-      const amt = data.feeAmount || 1000;
+    if (upiId && (dueAmt > 0 || needRenewalPay)) {
+      const payNow = dueAmt > 0 ? dueAmt : (data.feeAmount || 1000);
       const gName = data.gymName || "Gemini Fitness Club";
-      const note = "Gym Fees - " + (data.name || "Member");
-      const upiUrl = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(gName)}&am=${encodeURIComponent(amt)}&cu=INR&tn=${encodeURIComponent(note)}`;
+      const note = (dueAmt > 0 ? "Balance Due - " : "Gym Fees - ") + (data.name || "Member");
+      const upiUrl = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(gName)}&am=${encodeURIComponent(payNow)}&cu=INR&tn=${encodeURIComponent(note)}`;
       const btn = document.getElementById("btnUpiPay");
       btn.href = upiUrl;
-      btn.innerText = `💳 Pay ₹${amt} via UPI (GPay / PhonePe)`;
+      btn.innerText = dueAmt > 0
+        ? `💳 Pay ₹${payNow} Balance via UPI`
+        : `💳 Pay ₹${payNow} via UPI (GPay / PhonePe)`;
       upiBox.classList.remove("hidden");
     } else {
       upiBox.classList.add("hidden");
@@ -539,6 +563,7 @@
     const phone = cleanPhone10(document.getElementById("regPhone").value.trim());
     const dob = document.getElementById("regDob").value;
     const batch = document.getElementById("regBatch").value;
+    const referredBy = document.getElementById("regRef").value.trim();
     const planEl = document.getElementById("regPlan");
     const plan = planEl.value;
     const fee = planEl.options[planEl.selectedIndex].getAttribute("data-fee");
@@ -547,7 +572,7 @@
 
     setLoading("Admission save ho raha hai...");
     try {
-      const data = await callAPI({ action: "registerMember", name, phone, dob, batch, plan, fee });
+      const data = await callAPI({ action: "registerMember", name, phone, dob, batch, plan, fee, referredBy });
       if (data.status === "locked") {
         showResult("red", "🔒", "System Locked", data.message, "", "Contact Owner", false);
       } else if (data.status === "exists") {
