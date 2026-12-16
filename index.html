@@ -236,7 +236,7 @@
 
     <!-- DIRECT GYM ALERTS OPT-IN -->
     <div id="pushBox" class="hidden">
-      <button id="btnEnablePush" class="btn btn-push" onclick="enableGymAlerts()">🔔 Gym Updates &amp; Chhuti Alerts ON Karein</button>
+      <button id="btnEnablePush" class="btn btn-push" onclick="enableGymAlerts()">🔔 Gym Updates & Chhuti Alerts ON Karein</button>
       <div id="pushActivePill" class="push-active-pill hidden">🔔 Gym Alerts Active (Connected)</div>
     </div>
 
@@ -278,7 +278,7 @@
       <label>🎁 Dost ka Mobile / ID (Referral Bonus +7 Free Days • Optional)</label>
       <input type="text" id="regRef" placeholder="Agar kisi member ne bheja hai toh unka number" />
     </div>
-    <button class="btn" onclick="submitAdmission()">Submit &amp; Mark Entry</button>
+    <button class="btn" onclick="submitAdmission()">Submit & Mark Entry</button>
 
     <div class="link-row">
       <button class="link-btn" onclick="showView('recoverView')">Pehle se member hain?</button>
@@ -293,7 +293,7 @@
     <div class="form-group">
       <input type="tel" id="recPhone" maxlength="10" placeholder="10-digit Mobile Number" />
     </div>
-    <button class="btn" onclick="recoverMember()">Link &amp; Mark Entry</button>
+    <button class="btn" onclick="recoverMember()">Link & Mark Entry</button>
     <button class="btn btn-secondary" onclick="showView('admissionView')">← Wapas Jaayein</button>
   </div>
 
@@ -530,6 +530,28 @@
         showView("admissionView");
       } else if (data.status === "error") {
         showResult("red", "⚠️", "Entry Failed", data.message, "", "Try Again", false);
+      } else if (data.status === "gps_blocked") {
+        // Check-IN blocked outside 80m, par Self-Card + UPI Pay ghar se bhi chalega!
+        linkPushSilently(phone);
+        const fs = (data.feeStatus || "").toLowerCase();
+        const dueAmt = Number(data.dueAmount || 0);
+        let badgeTxt = "📍 Outside Gym • Check-IN Blocked";
+        if (dueAmt > 0) badgeTxt = "⚠️ ₹" + dueAmt + " Balance Due";
+        else if (fs === "expired") badgeTxt = "🚨 FEES EXPIRED - Pay Below";
+        else if (fs === "frozen") badgeTxt = "❄️ Plan Frozen (Hold)";
+        else if (fs === "pending") badgeTxt = "⏳ Pending Approval";
+        else badgeTxt = `✅ Active • ${data.daysLeft} days left`;
+
+        showResult(
+          "yellow",
+          "📍",
+          "Namaste, " + (data.name || "Member") + "!",
+          data.message,
+          "Ghar se aap apna Plan Status & UPI Payment dekh sakte hain",
+          badgeTxt,
+          true,
+          data
+        );
       } else if (data.status === "frozen") {
         linkPushSilently(phone);
         showResult("blue", "❄️", "Plan Frozen (Hold)", data.message, "Member: " + data.name, "Contact Reception to Resume", true, data);
