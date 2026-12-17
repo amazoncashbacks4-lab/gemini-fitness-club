@@ -60,7 +60,8 @@
       margin-bottom: 6px;
       text-transform: uppercase;
     }
-    .sub { font-size: 11.5px; color: #7e93a1; margin-bottom: 18px; }
+    .sub { font-size: 11.5px; color: #7e93a1; margin-bottom: 4px; }
+    .phones { font-size: 11px; color: #1ce0d8; margin-bottom: 16px; font-weight: 600; }
     .notice-box {
       background: rgba(245, 196, 81, 0.12);
       border: 1px solid rgba(245, 196, 81, 0.45);
@@ -68,8 +69,20 @@
       padding: 10px;
       border-radius: 12px;
       font-size: 13px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
       display: none;
+    }
+    .offer-banner {
+      background: linear-gradient(135deg, rgba(245, 196, 81, 0.18), rgba(212, 155, 30, 0.08));
+      border: 1.5px solid #f5c451;
+      color: #f5c451;
+      padding: 11px 12px;
+      border-radius: 14px;
+      font-size: 13px;
+      font-weight: 800;
+      margin-bottom: 14px;
+      display: none;
+      line-height: 1.4;
     }
     .hidden { display: none !important; }
     .spinner {
@@ -133,11 +146,7 @@
       padding: 13px;
       box-shadow: 0 4px 18px rgba(28, 224, 216, 0.28);
     }
-    .upi-hint {
-      font-size: 11px;
-      color: #7e93a1;
-      margin-top: 5px;
-    }
+    .upi-hint { font-size: 11px; color: #7e93a1; margin-top: 5px; }
     .push-active-pill {
       margin-top: 12px;
       background: rgba(28, 224, 216, 0.1);
@@ -148,26 +157,13 @@
       font-size: 13px;
       font-weight: 700;
     }
-    .link-row {
-      display: flex;
-      justify-content: space-between;
-      margin-top: 16px;
-      font-size: 13px;
-    }
+    .link-row { display: flex; justify-content: space-between; margin-top: 16px; font-size: 13px; }
     .link-btn {
-      background: none;
-      border: none;
-      color: #1ce0d8;
-      cursor: pointer;
-      text-decoration: underline;
-      font-size: 13px;
+      background: none; border: none; color: #1ce0d8;
+      cursor: pointer; text-decoration: underline; font-size: 13px;
     }
     .status-icon { font-size: 54px; margin-bottom: 10px; }
-    .pass-box {
-      border-radius: 16px;
-      padding: 18px;
-      margin-top: 10px;
-    }
+    .pass-box { border-radius: 16px; padding: 18px; margin-top: 10px; }
     .pass-green { background: rgba(28, 224, 216, 0.11); border: 2px solid #1ce0d8; }
     .pass-red { background: rgba(255, 82, 82, 0.14); border: 2px solid #ff5252; }
     .pass-yellow { background: rgba(245, 196, 81, 0.13); border: 2px solid #f5c451; }
@@ -175,38 +171,18 @@
     .pass-title { font-size: 20px; font-weight: 800; margin-bottom: 6px; }
     .pass-meta { font-size: 14px; color: #cbd5e1; margin: 5px 0; }
     .badge {
-      display: inline-block;
-      padding: 5px 13px;
-      border-radius: 20px;
-      font-size: 13px;
-      font-weight: 800;
-      margin-top: 8px;
+      display: inline-block; padding: 5px 13px; border-radius: 20px;
+      font-size: 13px; font-weight: 800; margin-top: 8px;
     }
     .badge-green { background: #1ce0d8; color: #041416; }
     .badge-red { background: #ff5252; color: #fff; }
     .badge-yellow { background: #f5c451; color: #070c10; }
     .badge-blue { background: #58a6ff; color: #070c10; }
 
-    /* MEMBER SELF-CARD */
-    .self-card {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-top: 12px;
-      text-align: left;
-    }
-    .self-tile {
-      background: #070c10;
-      border: 1px solid #1e3442;
-      border-radius: 12px;
-      padding: 10px 12px;
-    }
+    .self-card { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; text-align: left; }
+    .self-tile { background: #070c10; border: 1px solid #1e3442; border-radius: 12px; padding: 10px 12px; }
     .self-tile.full { grid-column: span 2; }
-    .self-tile.due-tile {
-      grid-column: span 2;
-      background: rgba(255, 82, 82, 0.12);
-      border: 1px solid #ff5252;
-    }
+    .self-tile.due-tile { grid-column: span 2; background: rgba(255, 82, 82, 0.12); border: 1px solid #ff5252; }
     .self-lbl { font-size: 10px; color: #7e93a1; text-transform: uppercase; letter-spacing: 0.6px; }
     .self-val { font-size: 14px; font-weight: 700; color: #ffffff; margin-top: 3px; }
   </style>
@@ -220,13 +196,15 @@
   <div class="brand">Gemini Fitness Club</div>
   <div class="tagline">FITNESS | POWER | PASSION</div>
   <div class="sub">19/54, Behind Ganesh Mandir, Patkapur, Kanpur</div>
+  <div class="phones">📞 6394933525 • 9140862941 • 6386054491</div>
 
   <div id="noticeBox" class="notice-box"></div>
+  <div id="offerBanner" class="offer-banner"></div>
 
   <!-- 1. LOADING SCREEN -->
   <div id="loadingView">
     <div class="spinner"></div>
-    <p id="loadingText" style="color:#8fa6b5; font-size:14px;">Aapki entry check ho rahi hai...</p>
+    <p id="loadingText" style="color:#8fa6b5; font-size:14px;">Checking your entry...</p>
   </div>
 
   <!-- 2. RESULT / PASS + SELF-CARD SCREEN -->
@@ -239,14 +217,13 @@
       <div id="statusBadge" class="badge badge-green"></div>
     </div>
 
-    <!-- MEMBER SELF-CARD -->
     <div id="selfCardBox" class="self-card hidden">
       <div class="self-tile">
         <div class="self-lbl">📅 Valid Till</div>
         <div id="scExpiry" class="self-val">--</div>
       </div>
       <div class="self-tile">
-        <div class="self-lbl">🔥 Is Mahine Visits</div>
+        <div class="self-lbl">🔥 This Month Visits</div>
         <div id="scVisits" class="self-val">0 Days</div>
       </div>
       <div class="self-tile full">
@@ -254,20 +231,18 @@
         <div id="scPlan" class="self-val">--</div>
       </div>
       <div id="scDueTile" class="self-tile due-tile hidden">
-        <div class="self-lbl" style="color:#ff8a80;">⚠️ Baaki Balance Due</div>
+        <div class="self-lbl" style="color:#ff8a80;">⚠️ Pending Balance Due</div>
         <div id="scDueVal" class="self-val" style="color:#ff5252;">₹0</div>
       </div>
     </div>
 
-    <!-- DIRECT 1-TAP UPI PAYMENT -->
     <div id="upiPayBox" class="hidden">
       <a id="btnUpiPay" class="btn btn-upi" href="#">💳 Pay Fees via UPI (GPay / PhonePe)</a>
-      <div class="upi-hint">Payment ke baad receipt/screenshot reception par dikhayein.</div>
+      <div class="upi-hint">Please show payment screenshot at reception after paying.</div>
     </div>
 
-    <!-- DIRECT GYM ALERTS OPT-IN -->
     <div id="pushBox" class="hidden">
-      <button id="btnEnablePush" class="btn btn-push" onclick="enableGymAlerts()">🔔 Gym Updates & Chhuti Alerts ON Karein</button>
+      <button id="btnEnablePush" class="btn btn-push" onclick="enableGymAlerts()">🔔 Turn ON Gym Updates &amp; Holiday Alerts</button>
       <div id="pushActivePill" class="push-active-pill hidden">🔔 Gym Alerts Active (Connected)</div>
     </div>
 
@@ -276,17 +251,17 @@
 
   <!-- 3. DAY-1 ADMISSION FORM -->
   <div id="admissionView" class="hidden">
-    <h3 style="margin-bottom:14px; font-size:17px;">Naya Admission Form</h3>
+    <h3 style="margin-bottom:14px; font-size:17px;">New Admission Form</h3>
     <div class="form-group">
-      <label>Poora Naam *</label>
-      <input type="text" id="regName" placeholder="Jaise: Rahul Sharma" />
+      <label>Full Name *</label>
+      <input type="text" id="regName" placeholder="e.g. Rahul Sharma" />
     </div>
     <div class="form-group">
       <label>Mobile Number (10 digits) *</label>
       <input type="tel" id="regPhone" maxlength="10" placeholder="9876543210" />
     </div>
     <div class="form-group">
-      <label>Date of Birth (Birthday wishes ke liye)</label>
+      <label>Date of Birth</label>
       <input type="date" id="regDob" />
     </div>
     <div class="form-group">
@@ -297,54 +272,49 @@
       </select>
     </div>
     <div class="form-group">
-      <label>Plan Select Karein</label>
-      <select id="regPlan">
-        <option value="1 Month (₹1000)" data-fee="1000">1 Month - ₹1,000</option>
-        <option value="1 Month Cardio (₹1200)" data-fee="1200">1 Month (With Cardio) - ₹1,200</option>
-        <option value="3 Months (₹2700)" data-fee="2700">3 Months - ₹2,700</option>
-        <option value="6 Months (₹5000)" data-fee="5000">6 Months - ₹5,000</option>
-      </select>
+      <label>Select Membership Plan</label>
+      <select id="regPlan"></select>
     </div>
     <div class="form-group">
-      <label>🎁 Dost ka Mobile / ID (Referral Bonus +7 Free Days • Optional)</label>
-      <input type="text" id="regRef" placeholder="Agar kisi member ne bheja hai toh unka number" />
+      <label>🎁 Friend's Phone / ID (Referral Bonus +7 Free Days • Optional)</label>
+      <input type="text" id="regRef" placeholder="If referred by an existing member" />
     </div>
-    <button class="btn" onclick="submitAdmission()">Submit & Mark Entry</button>
+    <button class="btn" onclick="submitAdmission()">Submit &amp; Mark Entry</button>
 
     <div class="link-row">
-      <button class="link-btn" onclick="showView('recoverView')">Pehle se member hain?</button>
+      <button class="link-btn" onclick="showView('recoverView')">Already a member?</button>
       <button class="link-btn" onclick="showView('guestView')">1-Day Trial / Guest</button>
     </div>
   </div>
 
   <!-- 4. OLD MEMBER RECOVERY -->
   <div id="recoverView" class="hidden">
-    <h3 style="margin-bottom:10px; font-size:17px;">Purana Account Link Karein</h3>
-    <p style="font-size:13px; color:#8fa6b5; margin-bottom:14px;">Apna registered mobile number dalein:</p>
+    <h3 style="margin-bottom:10px; font-size:17px;">Link Existing Account</h3>
+    <p style="font-size:13px; color:#8fa6b5; margin-bottom:14px;">Enter your registered mobile number:</p>
     <div class="form-group">
       <input type="tel" id="recPhone" maxlength="10" placeholder="10-digit Mobile Number" />
     </div>
-    <button class="btn" onclick="recoverMember()">Link & Mark Entry</button>
-    <button class="btn btn-secondary" onclick="showView('admissionView')">← Wapas Jaayein</button>
+    <button class="btn" onclick="recoverMember()">Link &amp; Mark Entry</button>
+    <button class="btn btn-secondary" onclick="showView('admissionView')">← Go Back</button>
   </div>
 
   <!-- 5. GUEST / TRIAL FORM -->
   <div id="guestView" class="hidden">
     <h3 style="margin-bottom:14px; font-size:17px;">1-Day Trial / Guest Entry</h3>
     <div class="form-group">
-      <label>Aapka Naam *</label>
-      <input type="text" id="gName" placeholder="Naam likhein" />
+      <label>Your Name *</label>
+      <input type="text" id="gName" placeholder="Enter your name" />
     </div>
     <div class="form-group">
       <label>Mobile Number *</label>
       <input type="tel" id="gPhone" maxlength="10" placeholder="10-digit Number" />
     </div>
     <div class="form-group">
-      <label>Kiske saath aaye hain? (Optional)</label>
-      <input type="text" id="gRef" placeholder="Dost ka naam ya Direct" />
+      <label>Referred By (Optional)</label>
+      <input type="text" id="gRef" placeholder="Friend's name or Direct" />
     </div>
     <button class="btn" onclick="submitGuest()">Save Trial Entry</button>
-    <button class="btn btn-secondary" onclick="showView('admissionView')">← Wapas Jaayein</button>
+    <button class="btn btn-secondary" onclick="showView('admissionView')">← Go Back</button>
   </div>
 </div>
 
@@ -353,12 +323,62 @@
   const ONESIGNAL_APP_ID = "a48d4187-a88f-41da-8c89-6c446eb13519";
   const STORAGE_KEY = "gfc_member_phone";
 
+  const OFFICIAL_PLANS = [
+    { name: "Basic 1 Month", price: 1000, group: "Normal Gym" },
+    { name: "Standard 3 Months", price: 2500, group: "Normal Gym" },
+    { name: "Premium 6 Months", price: 4800, group: "Normal Gym" },
+    { name: "Ultimate 12 Months", price: 8999, group: "Normal Gym" },
+    { name: "Daily Pass (1 Day)", price: 150, group: "Normal Gym" },
+    { name: "Basic Cardio 1 Month", price: 1499, group: "Cardio Add-On" },
+    { name: "Standard Cardio 3 Months", price: 3999, group: "Cardio Add-On" },
+    { name: "Premium Cardio 6 Months", price: 7499, group: "Cardio Add-On" },
+    { name: "Ultimate Cardio 12 Months", price: 11999, group: "Cardio Add-On" }
+  ];
+
+  let activeOffer = { enabled: false, percent: 0, reason: "" };
   let osInstance = null;
   let currentMemberPhone = "";
 
-  function cleanPhone10(p) {
-    return String(p || "").replace(/\D/g, "").slice(-10);
+  function populatePlans() {
+    const sel = document.getElementById("regPlan");
+    const disc = activeOffer.enabled && activeOffer.percent > 0 && activeOffer.percent < 100;
+    sel.innerHTML = OFFICIAL_PLANS.map(p => {
+      const finalPrice = disc ? Math.round(p.price * (100 - activeOffer.percent) / 100) : p.price;
+      const planVal = disc ? `${p.name} (₹${p.price}) [${activeOffer.percent}% Off]` : `${p.name} (₹${p.price})`;
+      const label = disc
+        ? `${p.name} — ₹${finalPrice} (${activeOffer.percent}% Off, was ₹${p.price})`
+        : `${p.name} — ₹${p.price}`;
+      return `<option value="${planVal}" data-fee="${finalPrice}">${label}</option>`;
+    }).join("");
+
+    const banner = document.getElementById("offerBanner");
+    if (disc) {
+      const rTxt = activeOffer.reason ? ` — ${activeOffer.reason}` : "";
+      banner.innerText = `🎉 SPECIAL OFFER: ${activeOffer.percent}% OFF${rTxt}`;
+      banner.style.display = "block";
+    } else {
+      banner.style.display = "none";
+    }
   }
+
+  async function loadPublicOffer() {
+    try {
+      const data = await callAPI({ action: "getPublicOffer" });
+      if (data && data.status === "ok") {
+        activeOffer.enabled = !!data.discountEnabled;
+        activeOffer.percent = Number(data.discountPercent || 0);
+        activeOffer.reason = String(data.discountReason || "");
+        populatePlans();
+        if (data.notice) {
+          const nb = document.getElementById("noticeBox");
+          nb.innerText = "📢 " + data.notice;
+          nb.style.display = "block";
+        }
+      }
+    } catch (e) {}
+  }
+
+  function cleanPhone10(p) { return String(p || "").replace(/\D/g, "").slice(-10); }
 
   function formatNiceDate(iso) {
     if (!iso || !/^\d{4}-\d{2}-\d{2}/.test(iso)) return "--";
@@ -381,9 +401,7 @@
         await OneSignal.login("gfc_" + saved);
       }
       updatePushUI();
-    } catch (e) {
-      console.log("OneSignal init:", e);
-    }
+    } catch (e) {}
   });
 
   function updatePushUI() {
@@ -403,9 +421,7 @@
     const p = cleanPhone10(phone);
     currentMemberPhone = p;
     if (osInstance && p.length === 10 && osInstance.Notifications.permission) {
-      try {
-        await osInstance.login("gfc_" + p);
-      } catch (e) {}
+      try { await osInstance.login("gfc_" + p); } catch (e) {}
     }
     updatePushUI();
   }
@@ -414,7 +430,7 @@
     const btn = document.getElementById("btnEnablePush");
     const p = cleanPhone10(currentMemberPhone || localStorage.getItem(STORAGE_KEY));
     if (!osInstance) {
-      alert("Alerts load ho rahe hain — 2 second baad dobara tap karein (Chrome browser use karein).");
+      alert("Alerts are loading — please tap again in 2 seconds (use Chrome browser).");
       return;
     }
     btn.innerText = "⏳ Connecting...";
@@ -422,15 +438,13 @@
       await osInstance.Notifications.requestPermission();
       if (osInstance.Notifications.permission) {
         try { await osInstance.User.PushSubscription.optIn(); } catch (e) {}
-        if (p.length === 10) {
-          await osInstance.login("gfc_" + p);
-        }
+        if (p.length === 10) await osInstance.login("gfc_" + p);
         updatePushUI();
       } else {
-        btn.innerText = "⚠️ Chrome Settings se Notifications Allow Karein";
+        btn.innerText = "⚠️ Please Allow Notifications in Chrome Settings";
       }
     } catch (e) {
-      btn.innerText = "🔔 Gym Updates & Chhuti Alerts ON Karein";
+      btn.innerText = "🔔 Turn ON Gym Updates & Holiday Alerts";
     }
   }
 
@@ -463,7 +477,7 @@
 
     const dueAmt = Number(data.dueAmount || 0);
     if (dueAmt > 0) {
-      document.getElementById("scDueVal").innerText = "₹" + dueAmt + " Baaki";
+      document.getElementById("scDueVal").innerText = "₹" + dueAmt + " Pending";
       dueTile.classList.remove("hidden");
     } else {
       dueTile.classList.add("hidden");
@@ -530,20 +544,13 @@
 
   async function callAPI(params) {
     const qs = new URLSearchParams(params).toString();
-    const res = await fetch(API_URL + "?" + qs, {
-      method: "GET",
-      redirect: "follow"
-    });
+    const res = await fetch(API_URL + "?" + qs, { method: "GET", redirect: "follow" });
     const text = await res.text();
-    try {
-      return JSON.parse(text);
-    } catch (err) {
-      throw new Error("Server Response: " + text.substring(0, 80));
-    }
+    try { return JSON.parse(text); } catch (err) { throw new Error("Server Response: " + text.substring(0, 80)); }
   }
 
   async function autoScan(phone) {
-    setLoading("Location aur Attendance verify ho rahi hai...");
+    setLoading("Verifying location & attendance...");
     const gps = await getGPS();
     try {
       const data = await callAPI({ action: "scanAttendance", phone: phone, lat: gps.lat, lng: gps.lng });
@@ -559,6 +566,7 @@
       } else if (data.status === "not_found") {
         localStorage.removeItem(STORAGE_KEY);
         showView("admissionView");
+        loadPublicOffer();
       } else if (data.status === "error") {
         showResult("red", "⚠️", "Entry Failed", data.message, "", "Try Again", false);
       } else if (data.status === "gps_blocked") {
@@ -572,16 +580,8 @@
         else if (fs === "pending") badgeTxt = "⏳ Pending Approval";
         else badgeTxt = `✅ Active • ${data.daysLeft} days left`;
 
-        showResult(
-          "yellow",
-          "📍",
-          "Namaste, " + (data.name || "Member") + "!",
-          data.message,
-          "Ghar se aap apna Plan Status & UPI Payment dekh sakte hain",
-          badgeTxt,
-          true,
-          data
-        );
+        showResult("yellow", "📍", "Hello, " + (data.name || "Member") + "!", data.message,
+          "You can check your Plan Status & pay via UPI below", badgeTxt, true, data);
       } else if (data.status === "frozen") {
         linkPushSilently(phone);
         showResult("blue", "❄️", "Plan Frozen (Hold)", data.message, "Member: " + data.name, "Contact Reception to Resume", true, data);
@@ -620,9 +620,9 @@
     const plan = planEl.value;
     const fee = planEl.options[planEl.selectedIndex].getAttribute("data-fee");
 
-    if (!name || phone.length < 10) return alert("Sahi naam aur 10-digit mobile number dalein!");
+    if (!name || phone.length < 10) return alert("Please enter a valid name and 10-digit mobile number!");
 
-    setLoading("Admission save ho raha hai...");
+    setLoading("Saving admission...");
     try {
       const data = await callAPI({ action: "registerMember", name, phone, dob, batch, plan, fee, referredBy });
       if (data.status === "locked") {
@@ -644,7 +644,7 @@
 
   function recoverMember() {
     const phone = cleanPhone10(document.getElementById("recPhone").value.trim());
-    if (phone.length < 10) return alert("10-digit mobile number dalein!");
+    if (phone.length < 10) return alert("Please enter a 10-digit mobile number!");
     localStorage.setItem(STORAGE_KEY, phone);
     autoScan(phone);
   }
@@ -653,9 +653,9 @@
     const name = document.getElementById("gName").value.trim();
     const phone = cleanPhone10(document.getElementById("gPhone").value.trim());
     const referredBy = document.getElementById("gRef").value.trim();
-    if (!name || phone.length < 10) return alert("Naam aur 10-digit number dalein!");
+    if (!name || phone.length < 10) return alert("Please enter your name and 10-digit number!");
 
-    setLoading("Trial entry save ho rahi hai...");
+    setLoading("Saving trial entry...");
     try {
       const data = await callAPI({ action: "guestEntry", name, phone, referredBy });
       showResult("green", "🏋️", "Trial Entry Saved!", data.message, "Welcome to Gemini Fitness Club", "1-Day Trial", false);
@@ -665,11 +665,13 @@
   }
 
   window.onload = () => {
+    populatePlans();
     const savedPhone = cleanPhone10(localStorage.getItem(STORAGE_KEY));
     if (savedPhone.length === 10) {
       autoScan(savedPhone);
     } else {
       showView("admissionView");
+      loadPublicOffer();
     }
   };
 </script>
