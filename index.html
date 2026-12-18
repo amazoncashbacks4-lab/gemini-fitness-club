@@ -4,6 +4,15 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Gemini Fitness Club - Smart Entry</title>
+
+  <!-- PWA / Mini-App Meta Tags -->
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#1ce0d8" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="GFC Entry" />
+  <link rel="apple-touch-icon" href="gfc_logo.png" />
+
   <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, sans-serif; }
@@ -62,6 +71,23 @@
     }
     .sub { font-size: 11.5px; color: #7e93a1; margin-bottom: 4px; }
     .phones { font-size: 11px; color: #1ce0d8; margin-bottom: 16px; font-weight: 600; }
+    .chrome-banner {
+      background: rgba(88, 166, 255, 0.14);
+      border: 1.5px solid #58a6ff;
+      color: #e2e8f0;
+      padding: 12px;
+      border-radius: 14px;
+      font-size: 12.5px;
+      margin-bottom: 14px;
+      line-height: 1.45;
+    }
+    .chrome-banner .btn-chrome {
+      margin-top: 9px;
+      padding: 10px 12px;
+      font-size: 13.5px;
+      background: linear-gradient(90deg, #58a6ff, #1f6feb);
+      color: #ffffff;
+    }
     .notice-box {
       background: rgba(245, 196, 81, 0.12);
       border: 1px solid rgba(245, 196, 81, 0.45);
@@ -138,6 +164,25 @@
       font-size: 14px;
       padding: 12px;
     }
+    .btn-install {
+      background: rgba(28, 224, 216, 0.12);
+      color: #1ce0d8;
+      border: 1.5px solid #1ce0d8;
+      margin-top: 10px;
+      font-size: 13.5px;
+      padding: 11px;
+      font-weight: 800;
+    }
+    .install-tip {
+      font-size: 11.5px;
+      color: #94a3b8;
+      margin-top: 6px;
+      line-height: 1.4;
+      background: #070c10;
+      border: 1px solid #1e3442;
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
     .btn-upi {
       background: linear-gradient(90deg, #1ce0d8, #0e9698);
       color: #041416;
@@ -196,7 +241,13 @@
   <div class="brand">Gemini Fitness Club</div>
   <div class="tagline">FITNESS | POWER | PASSION</div>
   <div class="sub">19/54, Behind Ganesh Mandir, Patkapur, Kanpur</div>
-  <div class="phones">📞 6394933525 • 9140862941 • 6386054491</div>
+  <div id="gymPhonesEl" class="phones">📞 9140862941 • 6386054491</div>
+
+  <!-- 1-TAP CHROME SWITCH BANNER (Shows automatically in Brave / In-App Browsers) -->
+  <div id="chromeSwitchBanner" class="chrome-banner hidden">
+    <div>⚡ Fast GPS & Gym Alerts ke liye ise <b>Google Chrome</b> mein kholein (copy-paste ki zaroorat nahi):</div>
+    <button class="btn btn-chrome" onclick="openInChrome()">🌐 Open in Chrome (1-Tap)</button>
+  </div>
 
   <div id="noticeBox" class="notice-box"></div>
   <div id="offerBanner" class="offer-banner"></div>
@@ -242,8 +293,15 @@
     </div>
 
     <div id="pushBox" class="hidden">
-      <button id="btnEnablePush" class="btn btn-push" onclick="enableGymAlerts()">🔔 Turn ON Gym Updates &amp; Holiday Alerts</button>
+      <button id="btnEnablePush" class="btn btn-push" onclick="enableGymAlerts()">🔔 Turn ON Gym Updates & Holiday Alerts</button>
+      <button id="btnPushChromeSwitch" class="btn btn-push hidden" onclick="openInChrome()">🌐 Open in Chrome to Turn ON Alerts</button>
       <div id="pushActivePill" class="push-active-pill hidden">🔔 Gym Alerts Active (Connected)</div>
+    </div>
+
+    <!-- 2. HOME SCREEN MINI-APP (PWA) INSTALL -->
+    <div id="installBox" class="hidden">
+      <button id="btnInstallPwa" class="btn btn-install" onclick="installMiniApp()">📲 Add GFC to Home Screen (Mini App)</button>
+      <div id="installTip" class="install-tip hidden"></div>
     </div>
 
     <button class="btn btn-secondary" onclick="location.reload()">🔄 Refresh / Scan Again</button>
@@ -279,7 +337,7 @@
       <label>🎁 Friend's Phone / ID (Referral Bonus +7 Free Days • Optional)</label>
       <input type="text" id="regRef" placeholder="If referred by an existing member" />
     </div>
-    <button class="btn" onclick="submitAdmission()">Submit &amp; Mark Entry</button>
+    <button class="btn" onclick="submitAdmission()">Submit & Mark Entry</button>
 
     <div class="link-row">
       <button class="link-btn" onclick="showView('recoverView')">Already a member?</button>
@@ -294,7 +352,7 @@
     <div class="form-group">
       <input type="tel" id="recPhone" maxlength="10" placeholder="10-digit Mobile Number" />
     </div>
-    <button class="btn" onclick="recoverMember()">Link &amp; Mark Entry</button>
+    <button class="btn" onclick="recoverMember()">Link & Mark Entry</button>
     <button class="btn btn-secondary" onclick="showView('admissionView')">← Go Back</button>
   </div>
 
@@ -338,6 +396,110 @@
   let activeOffer = { enabled: false, percent: 0, reason: "" };
   let osInstance = null;
   let currentMemberPhone = "";
+  let needChromeSwitch = false;
+  let deferredInstallPrompt = null;
+
+  const isAndroid = /Android/i.test(navigator.userAgent);
+  const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+  function isStandaloneMode() {
+    return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+  }
+
+  // ====================================================
+  // FEATURE 1: AUTO DETECT BRAVE / IN-APP BROWSER + 1-TAP CHROME SWITCH
+  // ====================================================
+  async function detectBrowserCompatibility() {
+    if (!isAndroid || isStandaloneMode()) return;
+
+    const ua = navigator.userAgent || "";
+    let isBrave = false;
+    try {
+      if (navigator.brave && typeof navigator.brave.isBrave === "function") {
+        isBrave = await navigator.brave.isBrave();
+      }
+    } catch (e) {}
+
+    const isOtherOrInApp = /EdgA|OPR|SamsungBrowser|MiuiBrowser|UCBrowser|DuckDuckGo|VivoBrowser|HeyTapBrowser|YaBrowser|Firefox|; wv\)|FBAN|FBAV|Instagram|Line|Paytm|PhonePe/i.test(ua);
+    const hasChrome = /Chrome\/\d+/i.test(ua);
+
+    if (isBrave || isOtherOrInApp || !hasChrome) {
+      activateChromeSwitchUI();
+    } else {
+      // Fallback: agar adblocker/shield ne 4 sec tak OneSignal load nahi hone diya
+      setTimeout(() => {
+        if (!osInstance && isAndroid) {
+          activateChromeSwitchUI();
+        }
+      }, 4000);
+    }
+  }
+
+  function activateChromeSwitchUI() {
+    needChromeSwitch = true;
+    const banner = document.getElementById("chromeSwitchBanner");
+    if (banner) banner.classList.remove("hidden");
+    updatePushUI();
+  }
+
+  function openInChrome() {
+    const p = cleanPhone10(currentMemberPhone || localStorage.getItem(STORAGE_KEY));
+    const hostPath = window.location.host + window.location.pathname;
+    const qs = p.length === 10 ? "?p=" + encodeURIComponent(p) : "";
+    window.location.href = `intent://${hostPath}${qs}#Intent;scheme=https;package=com.android.chrome;end`;
+  }
+
+  // ====================================================
+  // FEATURE 2: ADD TO HOME SCREEN (MINI APP / PWA)
+  // ====================================================
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    updateInstallUI();
+  });
+
+  window.addEventListener("appinstalled", () => {
+    deferredInstallPrompt = null;
+    updateInstallUI();
+  });
+
+  function updateInstallUI() {
+    const box = document.getElementById("installBox");
+    const btn = document.getElementById("btnInstallPwa");
+    if (!box || !btn) return;
+
+    if (isStandaloneMode() || needChromeSwitch) {
+      box.classList.add("hidden");
+      return;
+    }
+
+    box.classList.remove("hidden");
+    if (deferredInstallPrompt) {
+      btn.innerText = "📲 Install GFC Mini-App (1-Tap)";
+    } else {
+      btn.innerText = "📲 Add GFC to Home Screen (Mini App)";
+    }
+  }
+
+  async function installMiniApp() {
+    const tip = document.getElementById("installTip");
+    if (deferredInstallPrompt) {
+      deferredInstallPrompt.prompt();
+      const res = await deferredInstallPrompt.userChoice;
+      if (res && res.outcome === "accepted") {
+        deferredInstallPrompt = null;
+        document.getElementById("installBox").classList.add("hidden");
+      }
+      return;
+    }
+
+    if (isIOS) {
+      tip.innerHTML = "🍎 <b>iPhone Guide:</b> Neeche Safari ke <b>Share (⬆️)</b> icon par tap karein → <b>'Add to Home Screen'</b> chunein. Uske baad Home Screen icon se kholne par notifications bhi ON ho jayengi!";
+    } else {
+      tip.innerHTML = "📱 <b>Chrome Guide:</b> Upar right corner mein <b>3 dots (⋮)</b> par tap karein → <b>'Add to Home screen'</b> ya <b>'Install app'</b> par tap karein.";
+    }
+    tip.classList.remove("hidden");
+  }
 
   function populatePlans() {
     const sel = document.getElementById("regPlan");
@@ -369,6 +531,9 @@
         activeOffer.percent = Number(data.discountPercent || 0);
         activeOffer.reason = String(data.discountReason || "");
         populatePlans();
+        if (data.gymPhone && data.gymPhone.trim()) {
+          document.getElementById("gymPhonesEl").innerText = "📞 " + data.gymPhone.replace(/,/g, " •");
+        }
         if (data.notice) {
           const nb = document.getElementById("noticeBox");
           nb.innerText = "📢 " + data.notice;
@@ -406,14 +571,24 @@
 
   function updatePushUI() {
     const btn = document.getElementById("btnEnablePush");
+    const btnChrome = document.getElementById("btnPushChromeSwitch");
     const pill = document.getElementById("pushActivePill");
-    if (!osInstance) return;
-    if (osInstance.Notifications.permission) {
+    if (!btn || !btnChrome || !pill) return;
+
+    if (osInstance && osInstance.Notifications.permission) {
       btn.classList.add("hidden");
+      btnChrome.classList.add("hidden");
       pill.classList.remove("hidden");
+      return;
+    }
+
+    pill.classList.add("hidden");
+    if (needChromeSwitch) {
+      btn.classList.add("hidden");
+      btnChrome.classList.remove("hidden");
     } else {
+      btnChrome.classList.add("hidden");
       btn.classList.remove("hidden");
-      pill.classList.add("hidden");
     }
   }
 
@@ -430,7 +605,12 @@
     const btn = document.getElementById("btnEnablePush");
     const p = cleanPhone10(currentMemberPhone || localStorage.getItem(STORAGE_KEY));
     if (!osInstance) {
-      alert("Alerts are loading — please tap again in 2 seconds (use Chrome browser).");
+      if (isAndroid) {
+        activateChromeSwitchUI();
+        openInChrome();
+      } else {
+        alert("Alerts are loading — please tap again in 2 seconds (or add to Home Screen on iPhone).");
+      }
       return;
     }
     btn.innerText = "⏳ Connecting...";
@@ -525,8 +705,10 @@
     if (isAdmittedMember) {
       pushBox.classList.remove("hidden");
       updatePushUI();
+      updateInstallUI();
     } else {
       pushBox.classList.add("hidden");
+      document.getElementById("installBox").classList.add("hidden");
     }
     showView("resultView");
   }
@@ -666,12 +848,23 @@
 
   window.onload = () => {
     populatePlans();
+    detectBrowserCompatibility();
+    loadPublicOffer();
+
+    // Agar 1-Tap Chrome Switch se phone number aaya ho to automatically save & scan karein
+    const urlParams = new URLSearchParams(window.location.search);
+    const passedPhone = cleanPhone10(urlParams.get("p"));
+    if (passedPhone.length === 10) {
+      localStorage.setItem(STORAGE_KEY, passedPhone);
+      try { history.replaceState({}, "", window.location.pathname); } catch (e) {}
+    }
+
     const savedPhone = cleanPhone10(localStorage.getItem(STORAGE_KEY));
     if (savedPhone.length === 10) {
+      currentMemberPhone = savedPhone;
       autoScan(savedPhone);
     } else {
       showView("admissionView");
-      loadPublicOffer();
     }
   };
 </script>
