@@ -243,7 +243,7 @@
   <div class="sub">19/54, Behind Ganesh Mandir, Patkapur, Kanpur</div>
   <div id="gymPhonesEl" class="phones">📞 9140862941 • 6386054491</div>
 
-  <!-- 1-TAP CHROME SWITCH BANNER (Shows automatically in Brave / In-App Browsers) -->
+  <!-- 1-TAP CHROME SWITCH BANNER -->
   <div id="chromeSwitchBanner" class="chrome-banner hidden">
     <div>⚡ Fast GPS & Gym Alerts ke liye ise <b>Google Chrome</b> mein kholein (copy-paste ki zaroorat nahi):</div>
     <button class="btn btn-chrome" onclick="openInChrome()">🌐 Open in Chrome (1-Tap)</button>
@@ -298,7 +298,7 @@
       <div id="pushActivePill" class="push-active-pill hidden">🔔 Gym Alerts Active (Connected)</div>
     </div>
 
-    <!-- 2. HOME SCREEN MINI-APP (PWA) INSTALL -->
+    <!-- HOME SCREEN MINI-APP (PWA) INSTALL -->
     <div id="installBox" class="hidden">
       <button id="btnInstallPwa" class="btn btn-install" onclick="installMiniApp()">📲 Add GFC to Home Screen (Mini App)</button>
       <div id="installTip" class="install-tip hidden"></div>
@@ -406,9 +406,13 @@
     return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
   }
 
-  // ====================================================
-  // FEATURE 1: AUTO DETECT BRAVE / IN-APP BROWSER + 1-TAP CHROME SWITCH
-  // ====================================================
+  function showCloudLockedResult(serverMsg) {
+    const cleanMsg = (serverMsg && !/developer/i.test(serverMsg))
+      ? serverMsg
+      : "Cloud Server License expired. Attendance sync is temporarily paused. Please contact Gym Reception.";
+    showResult("red", "🔒", "Cloud Server Paused", cleanMsg, "", "Contact Reception", false);
+  }
+
   async function detectBrowserCompatibility() {
     if (!isAndroid || isStandaloneMode()) return;
 
@@ -426,7 +430,6 @@
     if (isBrave || isOtherOrInApp || !hasChrome) {
       activateChromeSwitchUI();
     } else {
-      // Fallback: agar adblocker/shield ne 4 sec tak OneSignal load nahi hone diya
       setTimeout(() => {
         if (!osInstance && isAndroid) {
           activateChromeSwitchUI();
@@ -449,9 +452,6 @@
     window.location.href = `intent://${hostPath}${qs}#Intent;scheme=https;package=com.android.chrome;end`;
   }
 
-  // ====================================================
-  // FEATURE 2: ADD TO HOME SCREEN (MINI APP / PWA)
-  // ====================================================
   window.addEventListener("beforeinstallprompt", (e) => {
     e.preventDefault();
     deferredInstallPrompt = e;
@@ -744,7 +744,7 @@
       }
 
       if (data.status === "locked") {
-        showResult("red", "🔒", "System Locked", data.message, "", "Contact Owner", false);
+        showCloudLockedResult(data.message);
       } else if (data.status === "not_found") {
         localStorage.removeItem(STORAGE_KEY);
         showView("admissionView");
@@ -808,7 +808,7 @@
     try {
       const data = await callAPI({ action: "registerMember", name, phone, dob, batch, plan, fee, referredBy });
       if (data.status === "locked") {
-        showResult("red", "🔒", "System Locked", data.message, "", "Contact Owner", false);
+        showCloudLockedResult(data.message);
       } else if (data.status === "exists") {
         localStorage.setItem(STORAGE_KEY, phone);
         autoScan(phone);
@@ -840,7 +840,11 @@
     setLoading("Saving trial entry...");
     try {
       const data = await callAPI({ action: "guestEntry", name, phone, referredBy });
-      showResult("green", "🏋️", "Trial Entry Saved!", data.message, "Welcome to Gemini Fitness Club", "1-Day Trial", false);
+      if (data.status === "locked") {
+        showCloudLockedResult(data.message);
+      } else {
+        showResult("green", "🏋️", "Trial Entry Saved!", data.message, "Welcome to Gemini Fitness Club", "1-Day Trial", false);
+      }
     } catch (e) {
       showResult("red", "❌", "Error", e.message, "", "Try Again", false);
     }
@@ -851,7 +855,6 @@
     detectBrowserCompatibility();
     loadPublicOffer();
 
-    // Agar 1-Tap Chrome Switch se phone number aaya ho to automatically save & scan karein
     const urlParams = new URLSearchParams(window.location.search);
     const passedPhone = cleanPhone10(urlParams.get("p"));
     if (passedPhone.length === 10) {
