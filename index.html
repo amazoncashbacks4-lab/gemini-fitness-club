@@ -463,10 +463,10 @@
 
   function escapeHtml(str) {
     return String(str || "")
-      .replace(/&/g, "&")
-      .replace(/</g, "<")
-      .replace(/>/g, ">")
-      .replace(/"/g, """);
+      .replace(/&/g, "&" + "amp;")
+      .replace(/</g, "&" + "lt;")
+      .replace(/>/g, "&" + "gt;")
+      .replace(/"/g, "&" + "quot;");
   }
 
   function showCloudLockedResult(serverMsg) {
@@ -1066,26 +1066,38 @@
     }
   }
 
-  window.onload = () => {
-    populatePlans();
-    detectBrowserCompatibility();
-    loadPublicOffer();
+  function startApp() {
+    try {
+      populatePlans();
+      detectBrowserCompatibility();
+      loadPublicOffer();
 
-    const urlParams = new URLSearchParams(window.location.search);
-    const passedPhone = cleanPhone10(urlParams.get("p"));
-    if (passedPhone.length === 10) {
-      localStorage.setItem(STORAGE_KEY, passedPhone);
-      try { history.replaceState({}, "", window.location.pathname); } catch (e) {}
-    }
+      const urlParams = new URLSearchParams(window.location.search);
+      const passedPhone = cleanPhone10(urlParams.get("p"));
+      if (passedPhone.length === 10) {
+        try { localStorage.setItem(STORAGE_KEY, passedPhone); } catch (e) {}
+        try { history.replaceState({}, "", window.location.pathname); } catch (e) {}
+      }
 
-    const savedPhone = cleanPhone10(localStorage.getItem(STORAGE_KEY));
-    if (savedPhone.length === 10) {
-      currentMemberPhone = savedPhone;
-      checkBeforeScan(savedPhone);
-    } else {
-      showView("admissionView");
+      let savedPhone = "";
+      try { savedPhone = cleanPhone10(localStorage.getItem(STORAGE_KEY)); } catch (e) {}
+
+      if (savedPhone.length === 10) {
+        currentMemberPhone = savedPhone;
+        checkBeforeScan(savedPhone);
+      } else {
+        showView("admissionView");
+      }
+    } catch (err) {
+      document.getElementById("loadingText").innerText = "Error: " + err.message;
     }
-  };
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", startApp);
+  } else {
+    startApp();
+  }
 </script>
 </body>
 </html>
