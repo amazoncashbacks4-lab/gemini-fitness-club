@@ -148,6 +148,11 @@
       text-decoration: none;
     }
     .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-out {
+      background: linear-gradient(90deg, #ff6b6b, #d93838);
+      color: #ffffff;
+    }
     .btn-secondary {
       background: #121c24;
       color: #cbd5e1;
@@ -215,6 +220,34 @@
     .pass-blue { background: rgba(88, 166, 255, 0.14); border: 2px solid #58a6ff; }
     .pass-title { font-size: 20px; font-weight: 800; margin-bottom: 6px; }
     .pass-meta { font-size: 14px; color: #cbd5e1; margin: 5px 0; }
+    .confirm-question {
+      margin-top: 14px;
+      padding: 12px;
+      border-radius: 12px;
+      background: #070c10;
+      border: 1px solid #1e3442;
+      font-size: 15px;
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.4;
+    }
+    .confirm-note {
+      font-size: 11.5px;
+      color: #8fa6b5;
+      margin-top: 6px;
+      font-weight: 500;
+    }
+    .confirm-btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .confirm-btn-row .btn {
+      margin-top: 0;
+      padding: 13px 10px;
+      font-size: 14.5px;
+    }
     .badge {
       display: inline-block; padding: 5px 13px; border-radius: 20px;
       font-size: 13px; font-weight: 800; margin-top: 8px;
@@ -255,10 +288,30 @@
   <!-- 1. LOADING SCREEN -->
   <div id="loadingView">
     <div class="spinner"></div>
-    <p id="loadingText" style="color:#8fa6b5; font-size:14px;">Checking your entry...</p>
+    <p id="loadingText" style="color:#8fa6b5; font-size:14px;">Checking your status...</p>
   </div>
 
-  <!-- 2. RESULT / PASS + SELF-CARD SCREEN -->
+  <!-- 2. YES / NO CONFIRMATION SCREEN (BEFORE IN / OUT) -->
+  <div id="confirmView" class="hidden">
+    <div id="confirmCard" class="pass-box pass-green">
+      <div id="confirmIcon" class="status-icon">💪</div>
+      <div id="confirmTitle" class="pass-title">Welcome!</div>
+      <div id="confirmSub" class="pass-meta"></div>
+      <div id="confirmBadge" class="badge badge-green"></div>
+
+      <div class="confirm-question">
+        <div id="confirmQuestionText">Kya aap abhi Check-IN karna chahte hain?</div>
+        <div class="confirm-note">Din mein sirf 1 baar Check-IN aur 1 baar Check-OUT hota hai.</div>
+      </div>
+
+      <div class="confirm-btn-row">
+        <button id="btnConfirmYes" class="btn" onclick="handleConfirmYes()">✅ Yes, Check-IN</button>
+        <button id="btnConfirmNo" class="btn btn-secondary" onclick="handleConfirmNo()">❌ No, Abhi Nahi</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. RESULT / PASS + SELF-CARD SCREEN -->
   <div id="resultView" class="hidden">
     <div id="passCard" class="pass-box pass-green">
       <div id="statusIcon" class="status-icon">✅</div>
@@ -304,10 +357,10 @@
       <div id="installTip" class="install-tip hidden"></div>
     </div>
 
-    <button class="btn btn-secondary" onclick="location.reload()">🔄 Refresh / Scan Again</button>
+    <button id="btnRefreshScan" class="btn btn-secondary" onclick="location.reload()">🔄 Refresh / Scan Again</button>
   </div>
 
-  <!-- 3. DAY-1 ADMISSION FORM -->
+  <!-- 4. DAY-1 ADMISSION FORM -->
   <div id="admissionView" class="hidden">
     <h3 style="margin-bottom:14px; font-size:17px;">New Admission Form</h3>
     <div class="form-group">
@@ -345,18 +398,18 @@
     </div>
   </div>
 
-  <!-- 4. OLD MEMBER RECOVERY -->
+  <!-- 5. OLD MEMBER RECOVERY -->
   <div id="recoverView" class="hidden">
     <h3 style="margin-bottom:10px; font-size:17px;">Link Existing Account</h3>
     <p style="font-size:13px; color:#8fa6b5; margin-bottom:14px;">Enter your registered mobile number:</p>
     <div class="form-group">
       <input type="tel" id="recPhone" maxlength="10" placeholder="10-digit Mobile Number" />
     </div>
-    <button class="btn" onclick="recoverMember()">Link & Mark Entry</button>
+    <button class="btn" onclick="recoverMember()">Link Account & Continue</button>
     <button class="btn btn-secondary" onclick="showView('admissionView')">← Go Back</button>
   </div>
 
-  <!-- 5. GUEST / TRIAL FORM -->
+  <!-- 6. GUEST / TRIAL FORM -->
   <div id="guestView" class="hidden">
     <h3 style="margin-bottom:14px; font-size:17px;">1-Day Trial / Guest Entry</h3>
     <div class="form-group">
@@ -398,6 +451,7 @@
   let currentMemberPhone = "";
   let needChromeSwitch = false;
   let deferredInstallPrompt = null;
+  let pendingScan = null;
 
   const isAndroid = /Android/i.test(navigator.userAgent);
   const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
@@ -429,12 +483,12 @@
 
     if (isBrave || isOtherOrInApp || !hasChrome) {
       activateChromeSwitchUI();
-    } else {
+    } else if (window.location.protocol === "https:") {
       setTimeout(() => {
         if (!osInstance && isAndroid) {
           activateChromeSwitchUI();
         }
-      }, 4000);
+      }, 6000);
     }
   }
 
@@ -474,11 +528,9 @@
     }
 
     box.classList.remove("hidden");
-    if (deferredInstallPrompt) {
-      btn.innerText = "📲 Install GFC Mini-App (1-Tap)";
-    } else {
-      btn.innerText = "📲 Add GFC to Home Screen (Mini App)";
-    }
+    btn.innerText = deferredInstallPrompt
+      ? "📲 Install GFC Mini-App (1-Tap)"
+      : "📲 Add GFC to Home Screen (Mini App)";
   }
 
   async function installMiniApp() {
@@ -629,7 +681,7 @@
   }
 
   function showView(id) {
-    ["loadingView", "resultView", "admissionView", "recoverView", "guestView"].forEach(v => {
+    ["loadingView", "confirmView", "resultView", "admissionView", "recoverView", "guestView"].forEach(v => {
       document.getElementById(v).classList.add("hidden");
     });
     document.getElementById(id).classList.remove("hidden");
@@ -638,6 +690,16 @@
   function setLoading(text) {
     document.getElementById("loadingText").innerText = text;
     showView("loadingView");
+  }
+
+  function getStatusBadgeText(data) {
+    const fs = (data.feeStatus || "").toLowerCase();
+    const dueAmt = Number(data.dueAmount || 0);
+    if (dueAmt > 0) return "⚠️ ₹" + dueAmt + " Balance Due";
+    if (fs === "expired") return "🚨 FEES EXPIRED";
+    if (fs === "frozen") return "❄️ Plan Frozen";
+    if (fs === "pending") return "⏳ Pending Approval";
+    return `✅ Active • ${data.daysLeft} days left`;
   }
 
   function renderSelfCardAndUpi(data) {
@@ -713,6 +775,61 @@
     showView("resultView");
   }
 
+  function showConfirmPrompt(mode, phone, gps, data) {
+    pendingScan = { mode, phone, gps, data };
+    const isOut = mode === "OUT";
+    const fs = (data.feeStatus || "").toLowerCase();
+    const isExp = fs === "expired";
+
+    const card = document.getElementById("confirmCard");
+    const badge = document.getElementById("confirmBadge");
+    const btnYes = document.getElementById("btnConfirmYes");
+    const btnNo = document.getElementById("btnConfirmNo");
+
+    card.className = "pass-box " + (isExp ? "pass-red" : isOut ? "pass-yellow" : "pass-green");
+    badge.className = "badge " + (isExp ? "badge-red" : (fs === "pending" || Number(data.dueAmount || 0) > 0) ? "badge-yellow" : "badge-green");
+
+    document.getElementById("confirmIcon").innerText = isOut ? "👋" : "💪";
+    document.getElementById("confirmTitle").innerText = (isOut ? "Hello, " : "Welcome, ") + (data.name || "Member") + "!";
+    document.getElementById("confirmSub").innerText = isOut
+      ? "Aaj IN Time: " + (data.inTime || "--")
+      : "Aaj ka Check-IN abhi nahi hua hai.";
+    badge.innerText = getStatusBadgeText(data);
+
+    document.getElementById("confirmQuestionText").innerText = isOut
+      ? "Kya aap abhi Check-OUT karna chahte hain?"
+      : "Kya aap abhi Check-IN karna chahte hain?";
+
+    btnYes.disabled = false;
+    btnNo.disabled = false;
+    btnYes.className = isOut ? "btn btn-out" : "btn";
+    btnYes.innerText = isOut ? "✅ Yes, Check-OUT" : "✅ Yes, Check-IN";
+    btnNo.innerText = "❌ No, Abhi Nahi";
+
+    showView("confirmView");
+  }
+
+  function handleConfirmYes() {
+    if (!pendingScan) return;
+    document.getElementById("btnConfirmYes").disabled = true;
+    document.getElementById("btnConfirmNo").disabled = true;
+    const { phone, gps, mode } = pendingScan;
+    executeConfirmedScan(phone, gps, mode);
+  }
+
+  function handleConfirmNo() {
+    if (!pendingScan) return;
+    const { data, mode } = pendingScan;
+    const subText = mode === "OUT"
+      ? "Aap abhi gym mein INSIDE hain (IN: " + (data.inTime || "--") + ")."
+      : "Koi entry mark nahi ki gayi. Aap apna Plan Status neeche dekh sakte hain.";
+    document.getElementById("btnRefreshScan").innerText = mode === "OUT"
+      ? "🔄 Check-OUT Option Wapas Kholein"
+      : "🔄 Check-IN Option Wapas Kholein";
+    showResult("blue", "👍", "Hello, " + (data.name || "Member") + "!", subText,
+      "", getStatusBadgeText(data), true, data);
+  }
+
   function getGPS() {
     return new Promise((resolve) => {
       if (!navigator.geolocation) return resolve({ lat: "", lng: "" });
@@ -731,11 +848,61 @@
     try { return JSON.parse(text); } catch (err) { throw new Error("Server Response: " + text.substring(0, 80)); }
   }
 
-  async function autoScan(phone) {
-    setLoading("Verifying location & attendance...");
+  // Step 1: Read-only status check -> asks Yes/No instead of direct IN/OUT
+  async function checkBeforeScan(phone) {
+    setLoading("Verifying location & membership status...");
     const gps = await getGPS();
     try {
-      const data = await callAPI({ action: "scanAttendance", phone: phone, lat: gps.lat, lng: gps.lng });
+      const data = await callAPI({ action: "getMemberScanStatus", phone: phone, lat: gps.lat, lng: gps.lng });
+
+      if (data.notice) {
+        const nb = document.getElementById("noticeBox");
+        nb.innerText = "📢 " + data.notice;
+        nb.style.display = "block";
+      }
+
+      if (data.status === "locked") {
+        showCloudLockedResult(data.message);
+      } else if (data.status === "not_found") {
+        localStorage.removeItem(STORAGE_KEY);
+        showView("admissionView");
+        loadPublicOffer();
+      } else if (data.status === "frozen") {
+        linkPushSilently(phone);
+        showResult("blue", "❄️", "Plan Frozen (Hold)", data.message, "Member: " + data.name, "Contact Reception to Resume", true, data);
+      } else if (data.status === "done_today") {
+        linkPushSilently(phone);
+        showResult("green", "💪", "Aaj ka Workout Complete!", data.message, "Member: " + data.name, "See you tomorrow (1/Day Limit)", true, data);
+      } else if (data.status === "gps_blocked") {
+        linkPushSilently(phone);
+        showResult("yellow", "📍", "Hello, " + (data.name || "Member") + "!", data.message,
+          "You can check your Plan Status & pay via UPI below", getStatusBadgeText(data), true, data);
+      } else if (data.status === "confirm_in") {
+        linkPushSilently(phone);
+        showConfirmPrompt("IN", phone, gps, data);
+      } else if (data.status === "confirm_out") {
+        linkPushSilently(phone);
+        showConfirmPrompt("OUT", phone, gps, data);
+      } else {
+        showResult("red", "⚠️", "Status Error", data.message || "Please try again.", "", "Try Again", false);
+      }
+    } catch (e) {
+      showResult("red", "❌", "Error", e.message, "", "Try Again", false);
+    }
+  }
+
+  // Step 2: Runs ONLY after member taps YES
+  async function executeConfirmedScan(phone, gps, confirmAction) {
+    setLoading(confirmAction === "OUT" ? "Marking Check-OUT..." : "Marking Check-IN...");
+    document.getElementById("btnRefreshScan").innerText = "🔄 Refresh / Scan Again";
+    try {
+      const data = await callAPI({
+        action: "scanAttendance",
+        phone: phone,
+        lat: gps.lat,
+        lng: gps.lng,
+        confirmAction: confirmAction
+      });
 
       if (data.notice) {
         const nb = document.getElementById("noticeBox");
@@ -753,17 +920,8 @@
         showResult("red", "⚠️", "Entry Failed", data.message, "", "Try Again", false);
       } else if (data.status === "gps_blocked") {
         linkPushSilently(phone);
-        const fs = (data.feeStatus || "").toLowerCase();
-        const dueAmt = Number(data.dueAmount || 0);
-        let badgeTxt = "📍 Outside Gym • Check-IN Blocked";
-        if (dueAmt > 0) badgeTxt = "⚠️ ₹" + dueAmt + " Balance Due";
-        else if (fs === "expired") badgeTxt = "🚨 FEES EXPIRED - Pay Below";
-        else if (fs === "frozen") badgeTxt = "❄️ Plan Frozen (Hold)";
-        else if (fs === "pending") badgeTxt = "⏳ Pending Approval";
-        else badgeTxt = `✅ Active • ${data.daysLeft} days left`;
-
         showResult("yellow", "📍", "Hello, " + (data.name || "Member") + "!", data.message,
-          "You can check your Plan Status & pay via UPI below", badgeTxt, true, data);
+          "You can check your Plan Status & pay via UPI below", getStatusBadgeText(data), true, data);
       } else if (data.status === "frozen") {
         linkPushSilently(phone);
         showResult("blue", "❄️", "Plan Frozen (Hold)", data.message, "Member: " + data.name, "Contact Reception to Resume", true, data);
@@ -773,7 +931,7 @@
         showResult(color, "ℹ️", "Already Checked-IN", data.message, "Member: " + data.name, data.feeStatus === "Expired" ? "FEES EXPIRED" : "Active", true, data);
       } else if (data.status === "done_today") {
         linkPushSilently(phone);
-        showResult("green", "💪", "Workout Done!", data.message, "Member: " + data.name, "See you tomorrow", true, data);
+        showResult("green", "💪", "Aaj ka Workout Complete!", data.message, "Member: " + data.name, "See you tomorrow (1/Day Limit)", true, data);
       } else if (data.status === "success") {
         linkPushSilently(phone);
         if (data.type === "CHECK_IN") {
@@ -811,7 +969,7 @@
         showCloudLockedResult(data.message);
       } else if (data.status === "exists") {
         localStorage.setItem(STORAGE_KEY, phone);
-        autoScan(phone);
+        checkBeforeScan(phone);
       } else if (data.status === "success") {
         localStorage.setItem(STORAGE_KEY, phone);
         linkPushSilently(phone);
@@ -828,7 +986,7 @@
     const phone = cleanPhone10(document.getElementById("recPhone").value.trim());
     if (phone.length < 10) return alert("Please enter a 10-digit mobile number!");
     localStorage.setItem(STORAGE_KEY, phone);
-    autoScan(phone);
+    checkBeforeScan(phone);
   }
 
   async function submitGuest() {
@@ -865,7 +1023,7 @@
     const savedPhone = cleanPhone10(localStorage.getItem(STORAGE_KEY));
     if (savedPhone.length === 10) {
       currentMemberPhone = savedPhone;
-      autoScan(savedPhone);
+      checkBeforeScan(savedPhone);
     } else {
       showView("admissionView");
     }
