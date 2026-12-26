@@ -271,9 +271,9 @@
   <div class="logo-ring">
     <img src="gfc_logo.png" alt="GFC" onerror="this.parentElement.style.display='none'" />
   </div>
-  <div class="brand">Gemini Fitness Club</div>
-  <div class="tagline">FITNESS | POWER | PASSION</div>
-  <div class="sub">19/54, Behind Ganesh Mandir, Patkapur, Kanpur</div>
+  <div id="gymBrandEl" class="brand">Gemini Fitness Club</div>
+  <div id="gymTaglineEl" class="tagline">FITNESS | POWER | PASSION</div>
+  <div id="gymAddressEl" class="sub">19/54, Behind Ganesh Mandir, Patkapur, Kanpur</div>
   <div id="gymPhonesEl" class="phones">📞 9140862941 • 6386054491</div>
 
   <!-- 1-TAP CHROME SWITCH BANNER -->
@@ -386,15 +386,15 @@
       <label>Select Membership Plan</label>
       <select id="regPlan"></select>
     </div>
-    <div class="form-group">
-      <label>🎁 Friend's Phone / ID (Referral Bonus +7 Free Days • Optional)</label>
+    <div id="refFieldGroup" class="form-group">
+      <label id="regRefLabel">🎁 Friend's Phone / ID (Referral Bonus +7 Free Days • Optional)</label>
       <input type="text" id="regRef" placeholder="If referred by an existing member" />
     </div>
     <button class="btn" onclick="submitAdmission()">Submit & Mark Entry</button>
 
     <div class="link-row">
       <button class="link-btn" onclick="showView('recoverView')">Already a member?</button>
-      <button class="link-btn" onclick="showView('guestView')">1-Day Trial / Guest</button>
+      <button id="btnOpenGuestForm" class="link-btn" onclick="showView('guestView')">1-Day Trial / Guest</button>
     </div>
   </div>
 
@@ -435,17 +435,18 @@
   const STORAGE_KEY = "gfc_member_phone";
 
   const OFFICIAL_PLANS = [
-    { name: "Basic 1 Month", price: 1000, group: "Normal Gym" },
-    { name: "Standard 3 Months", price: 2500, group: "Normal Gym" },
-    { name: "Premium 6 Months", price: 4800, group: "Normal Gym" },
-    { name: "Ultimate 12 Months", price: 8999, group: "Normal Gym" },
-    { name: "Daily Pass (1 Day)", price: 150, group: "Normal Gym" },
-    { name: "Basic Cardio 1 Month", price: 1499, group: "Cardio Add-On" },
-    { name: "Standard Cardio 3 Months", price: 3999, group: "Cardio Add-On" },
-    { name: "Premium Cardio 6 Months", price: 7499, group: "Cardio Add-On" },
-    { name: "Ultimate Cardio 12 Months", price: 11999, group: "Cardio Add-On" }
+    { name: "Basic 1 Month", price: 1000 },
+    { name: "Standard 3 Months", price: 2500 },
+    { name: "Premium 6 Months", price: 4800 },
+    { name: "Ultimate 12 Months", price: 8999 },
+    { name: "Daily Pass (1 Day)", price: 150 },
+    { name: "Basic Cardio 1 Month", price: 1499 },
+    { name: "Standard Cardio 3 Months", price: 3999 },
+    { name: "Premium Cardio 6 Months", price: 7499 },
+    { name: "Ultimate Cardio 12 Months", price: 11999 }
   ];
 
+  let activePlans = OFFICIAL_PLANS.slice();
   let activeOffer = { enabled: false, percent: 0, reason: "" };
   let osInstance = null;
   let currentMemberPhone = "";
@@ -458,6 +459,14 @@
 
   function isStandaloneMode() {
     return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+  }
+
+  function escapeHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&")
+      .replace(/</g, "<")
+      .replace(/>/g, ">")
+      .replace(/"/g, """);
   }
 
   function showCloudLockedResult(serverMsg) {
@@ -553,16 +562,35 @@
     tip.classList.remove("hidden");
   }
 
+  function populateBatches(cfg) {
+    const sel = document.getElementById("regBatch");
+    if (!sel) return;
+    const mTime = (cfg && cfg.morningTiming) ? cfg.morningTiming : "5 AM - 11 AM";
+    const eTime = (cfg && cfg.eveningTiming) ? cfg.eveningTiming : "4 PM - 11 PM";
+    const exName = (cfg && cfg.extraBatchName) ? cfg.extraBatchName.trim() : "";
+    const exTime = (cfg && cfg.extraBatchTiming) ? cfg.extraBatchTiming.trim() : "";
+
+    let html = `<option value="Morning">Morning (${escapeHtml(mTime)})</option>`
+             + `<option value="Evening">Evening (${escapeHtml(eTime)})</option>`;
+    if (exName) {
+      const exLabel = exTime ? `${exName} (${exTime})` : exName;
+      html += `<option value="${escapeHtml(exName)}">${escapeHtml(exLabel)}</option>`;
+    }
+    sel.innerHTML = html;
+  }
+
   function populatePlans() {
     const sel = document.getElementById("regPlan");
+    const list = (Array.isArray(activePlans) && activePlans.length > 0) ? activePlans : OFFICIAL_PLANS;
     const disc = activeOffer.enabled && activeOffer.percent > 0 && activeOffer.percent < 100;
-    sel.innerHTML = OFFICIAL_PLANS.map(p => {
-      const finalPrice = disc ? Math.round(p.price * (100 - activeOffer.percent) / 100) : p.price;
-      const planVal = disc ? `${p.name} (₹${p.price}) [${activeOffer.percent}% Off]` : `${p.name} (₹${p.price})`;
+    sel.innerHTML = list.map(p => {
+      const basePrice = Number(p.price || 0);
+      const finalPrice = disc ? Math.round(basePrice * (100 - activeOffer.percent) / 100) : basePrice;
+      const planVal = disc ? `${p.name} (₹${basePrice}) [${activeOffer.percent}% Off]` : `${p.name} (₹${basePrice})`;
       const label = disc
-        ? `${p.name} — ₹${finalPrice} (${activeOffer.percent}% Off, was ₹${p.price})`
-        : `${p.name} — ₹${p.price}`;
-      return `<option value="${planVal}" data-fee="${finalPrice}">${label}</option>`;
+        ? `${p.name} — ₹${finalPrice} (${activeOffer.percent}% Off, was ₹${basePrice})`
+        : `${p.name} — ₹${basePrice}`;
+      return `<option value="${escapeHtml(planVal)}" data-fee="${finalPrice}">${escapeHtml(label)}</option>`;
     }).join("");
 
     const banner = document.getElementById("offerBanner");
@@ -582,7 +610,23 @@
         activeOffer.enabled = !!data.discountEnabled;
         activeOffer.percent = Number(data.discountPercent || 0);
         activeOffer.reason = String(data.discountReason || "");
+
+        const cfg = data.formConfig || {};
+        if (Array.isArray(cfg.plans) && cfg.plans.length > 0) {
+          activePlans = cfg.plans;
+        }
+        populateBatches(cfg);
         populatePlans();
+
+        if (data.gymName && data.gymName.trim()) {
+          document.getElementById("gymBrandEl").innerText = data.gymName.trim();
+        }
+        if (cfg.tagline && cfg.tagline.trim()) {
+          document.getElementById("gymTaglineEl").innerText = cfg.tagline.trim();
+        }
+        if (data.gymAddress && data.gymAddress.trim()) {
+          document.getElementById("gymAddressEl").innerText = data.gymAddress.trim();
+        }
         if (data.gymPhone && data.gymPhone.trim()) {
           document.getElementById("gymPhonesEl").innerText = "📞 " + data.gymPhone.replace(/,/g, " •");
         }
@@ -590,6 +634,22 @@
           const nb = document.getElementById("noticeBox");
           nb.innerText = "📢 " + data.notice;
           nb.style.display = "block";
+        }
+
+        const refGroup = document.getElementById("refFieldGroup");
+        const refLabel = document.getElementById("regRefLabel");
+        const refDays = typeof data.referralBonusDays === "number" ? data.referralBonusDays : 7;
+        if (refDays > 0) {
+          refGroup.classList.remove("hidden");
+          refLabel.innerText = `🎁 Friend's Phone / ID (Referral Bonus +${refDays} Free Days • Optional)`;
+        } else {
+          refGroup.classList.add("hidden");
+        }
+
+        const guestBtn = document.getElementById("btnOpenGuestForm");
+        if (guestBtn) {
+          if (cfg.allowTrialGuest === false) guestBtn.classList.add("hidden");
+          else guestBtn.classList.remove("hidden");
         }
       }
     } catch (e) {}
@@ -848,7 +908,6 @@
     try { return JSON.parse(text); } catch (err) { throw new Error("Server Response: " + text.substring(0, 80)); }
   }
 
-  // Step 1: Read-only status check -> asks Yes/No instead of direct IN/OUT
   async function checkBeforeScan(phone) {
     setLoading("Verifying location & membership status...");
     const gps = await getGPS();
@@ -891,7 +950,6 @@
     }
   }
 
-  // Step 2: Runs ONLY after member taps YES
   async function executeConfirmedScan(phone, gps, confirmAction) {
     setLoading(confirmAction === "OUT" ? "Marking Check-OUT..." : "Marking Check-IN...");
     document.getElementById("btnRefreshScan").innerText = "🔄 Refresh / Scan Again";
