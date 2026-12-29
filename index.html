@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Gemini Fitness Club - Smart Entry</title>
+  <title>Gemini Fitness Club — Smart Entry</title>
 
   <!-- PWA / Mini-App Meta Tags -->
   <link rel="manifest" href="manifest.json" />
@@ -11,9 +11,13 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="GFC Entry" />
+  <link rel="icon" type="image/png" href="gfc_logo.png" />
   <link rel="apple-touch-icon" href="gfc_logo.png" />
 
-  <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" async></script>
+  <!-- Firebase Compat SDKs -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, sans-serif; }
     body {
@@ -36,13 +40,13 @@
       text-align: center;
     }
     .logo-ring {
-      width: 82px;
-      height: 82px;
+      width: 86px;
+      height: 86px;
       margin: 0 auto 12px;
       border-radius: 50%;
       padding: 3px;
       background: linear-gradient(135deg, #1ce0d8, #0e9698);
-      box-shadow: 0 0 18px rgba(28,224,216,0.3);
+      box-shadow: 0 0 20px rgba(28,224,216,0.32);
       overflow: hidden;
     }
     .logo-ring img {
@@ -50,7 +54,6 @@
       height: 100%;
       border-radius: 50%;
       object-fit: cover;
-      transform: scale(1.09);
       display: block;
     }
     .brand {
@@ -140,7 +143,7 @@
       border-radius: 14px;
       background: linear-gradient(90deg, #1ce0d8, #0e9698);
       color: #041416;
-      font-size: 16px;
+      font-size: 15.5px;
       font-weight: 800;
       cursor: pointer;
       margin-top: 8px;
@@ -162,13 +165,6 @@
       padding: 11px;
       font-weight: 700;
     }
-    .btn-push {
-      background: linear-gradient(90deg, #f5c451, #d49b1e);
-      color: #070c10;
-      margin-top: 12px;
-      font-size: 14px;
-      padding: 12px;
-    }
     .btn-install {
       background: rgba(28, 224, 216, 0.12);
       color: #1ce0d8;
@@ -182,7 +178,7 @@
       font-size: 11.5px;
       color: #94a3b8;
       margin-top: 6px;
-      line-height: 1.4;
+      line-height: 1.45;
       background: #070c10;
       border: 1px solid #1e3442;
       border-radius: 10px;
@@ -197,22 +193,12 @@
       box-shadow: 0 4px 18px rgba(28, 224, 216, 0.28);
     }
     .upi-hint { font-size: 11px; color: #7e93a1; margin-top: 5px; }
-    .push-active-pill {
-      margin-top: 12px;
-      background: rgba(28, 224, 216, 0.1);
-      border: 1px solid rgba(28, 224, 216, 0.45);
-      color: #1ce0d8;
-      padding: 9px 12px;
-      border-radius: 12px;
-      font-size: 13px;
-      font-weight: 700;
-    }
     .link-row { display: flex; justify-content: space-between; margin-top: 16px; font-size: 13px; }
     .link-btn {
       background: none; border: none; color: #1ce0d8;
       cursor: pointer; text-decoration: underline; font-size: 13px;
     }
-    .status-icon { font-size: 54px; margin-bottom: 10px; }
+    .status-icon { font-size: 52px; margin-bottom: 10px; }
     .pass-box { border-radius: 16px; padding: 18px; margin-top: 10px; }
     .pass-green { background: rgba(28, 224, 216, 0.11); border: 2px solid #1ce0d8; }
     .pass-red { background: rgba(255, 82, 82, 0.14); border: 2px solid #ff5252; }
@@ -263,6 +249,9 @@
     .self-tile.due-tile { grid-column: span 2; background: rgba(255, 82, 82, 0.12); border: 1px solid #ff5252; }
     .self-lbl { font-size: 10px; color: #7e93a1; text-transform: uppercase; letter-spacing: 0.6px; }
     .self-val { font-size: 14px; font-weight: 700; color: #ffffff; margin-top: 3px; }
+
+    .reward-bar-wrap { margin-top: 8px; background: #12212b; border-radius: 8px; height: 8px; overflow: hidden; }
+    .reward-bar-fill { height: 100%; background: linear-gradient(90deg, #1ce0d8, #f5c451); border-radius: 8px; width: 0%; transition: width 0.4s ease; }
   </style>
 </head>
 <body>
@@ -278,8 +267,8 @@
 
   <!-- 1-TAP CHROME SWITCH BANNER -->
   <div id="chromeSwitchBanner" class="chrome-banner hidden">
-    <div>⚡ Fast GPS & Gym Alerts ke liye ise <b>Google Chrome</b> mein kholein (copy-paste ki zaroorat nahi):</div>
-    <button class="btn btn-chrome" onclick="openInChrome()">🌐 Open in Chrome (1-Tap)</button>
+    <div>For faster GPS verification and one-tap access, please open this page in <b>Google Chrome</b>:</div>
+    <button class="btn btn-chrome" onclick="openInChrome()">Open in Chrome</button>
   </div>
 
   <div id="noticeBox" class="notice-box"></div>
@@ -288,10 +277,10 @@
   <!-- 1. LOADING SCREEN -->
   <div id="loadingView">
     <div class="spinner"></div>
-    <p id="loadingText" style="color:#8fa6b5; font-size:14px;">Checking your status...</p>
+    <p id="loadingText" style="color:#8fa6b5; font-size:14px;">Checking membership status...</p>
   </div>
 
-  <!-- 2. YES / NO CONFIRMATION SCREEN (BEFORE IN / OUT) -->
+  <!-- 2. YES / NO CONFIRMATION SCREEN -->
   <div id="confirmView" class="hidden">
     <div id="confirmCard" class="pass-box pass-green">
       <div id="confirmIcon" class="status-icon">💪</div>
@@ -300,13 +289,13 @@
       <div id="confirmBadge" class="badge badge-green"></div>
 
       <div class="confirm-question">
-        <div id="confirmQuestionText">Kya aap abhi Check-IN karna chahte hain?</div>
-        <div class="confirm-note">Din mein sirf 1 baar Check-IN aur 1 baar Check-OUT hota hai.</div>
+        <div id="confirmQuestionText">Would you like to check in now?</div>
+        <div class="confirm-note">Attendance is limited to one check-in and one check-out per day.</div>
       </div>
 
       <div class="confirm-btn-row">
-        <button id="btnConfirmYes" class="btn" onclick="handleConfirmYes()">✅ Yes, Check-IN</button>
-        <button id="btnConfirmNo" class="btn btn-secondary" onclick="handleConfirmNo()">❌ No, Abhi Nahi</button>
+        <button id="btnConfirmYes" class="btn" onclick="handleConfirmYes()">Yes, Check In</button>
+        <button id="btnConfirmNo" class="btn btn-secondary" onclick="handleConfirmNo()">Not Now</button>
       </div>
     </div>
   </div>
@@ -323,46 +312,46 @@
 
     <div id="selfCardBox" class="self-card hidden">
       <div class="self-tile">
-        <div class="self-lbl">📅 Valid Till</div>
+        <div class="self-lbl">Valid Till</div>
         <div id="scExpiry" class="self-val">--</div>
       </div>
       <div class="self-tile">
-        <div class="self-lbl">🔥 This Month Visits</div>
+        <div class="self-lbl">Total Check-Ins</div>
         <div id="scVisits" class="self-val">0 Days</div>
       </div>
       <div class="self-tile full">
-        <div class="self-lbl">🏋️ Active Plan</div>
+        <div class="self-lbl">Active Plan</div>
         <div id="scPlan" class="self-val">--</div>
       </div>
+      <div id="scRewardTile" class="self-tile full hidden">
+        <div class="self-lbl" id="scRewardLabel">Check-In Reward Progress</div>
+        <div id="scRewardVal" class="self-val" style="color:#1ce0d8;">0 / 90 Check-Ins</div>
+        <div class="reward-bar-wrap"><div id="scRewardBar" class="reward-bar-fill"></div></div>
+      </div>
       <div id="scDueTile" class="self-tile due-tile hidden">
-        <div class="self-lbl" style="color:#ff8a80;">⚠️ Pending Balance Due</div>
+        <div class="self-lbl" style="color:#ff8a80;">Pending Balance Due</div>
         <div id="scDueVal" class="self-val" style="color:#ff5252;">₹0</div>
       </div>
     </div>
 
     <div id="upiPayBox" class="hidden">
-      <a id="btnUpiPay" class="btn btn-upi" href="#">💳 Pay Fees via UPI (GPay / PhonePe)</a>
-      <div class="upi-hint">Please show payment screenshot at reception after paying.</div>
-    </div>
-
-    <div id="pushBox" class="hidden">
-      <button id="btnEnablePush" class="btn btn-push" onclick="enableGymAlerts()">🔔 Turn ON Gym Updates & Holiday Alerts</button>
-      <button id="btnPushChromeSwitch" class="btn btn-push hidden" onclick="openInChrome()">🌐 Open in Chrome to Turn ON Alerts</button>
-      <div id="pushActivePill" class="push-active-pill hidden">🔔 Gym Alerts Active (Connected)</div>
+      <a id="btnUpiPay" class="btn btn-upi" href="#">Pay Fees via UPI</a>
+      <div class="upi-hint">Please show your payment confirmation at reception after paying.</div>
     </div>
 
     <!-- HOME SCREEN MINI-APP (PWA) INSTALL -->
     <div id="installBox" class="hidden">
-      <button id="btnInstallPwa" class="btn btn-install" onclick="installMiniApp()">📲 Add GFC to Home Screen (Mini App)</button>
+      <button id="btnInstallPwa" class="btn btn-install" onclick="installMiniApp()">Add to Home Screen</button>
       <div id="installTip" class="install-tip hidden"></div>
     </div>
 
-    <button id="btnRefreshScan" class="btn btn-secondary" onclick="location.reload()">🔄 Refresh / Scan Again</button>
+    <button id="btnRefreshScan" class="btn btn-secondary" onclick="location.reload()">Refresh / Scan Again</button>
+    <button id="btnSwitchAccount" class="link-btn hidden" style="margin-top:12px;" onclick="switchAccount()">Use a different mobile number</button>
   </div>
 
   <!-- 4. DAY-1 ADMISSION FORM -->
   <div id="admissionView" class="hidden">
-    <h3 style="margin-bottom:14px; font-size:17px;">New Admission Form</h3>
+    <h3 id="admFormHeading" style="margin-bottom:14px; font-size:17px;">New Member Admission</h3>
     <div class="form-group">
       <label>Full Name *</label>
       <input type="text" id="regName" placeholder="e.g. Rahul Sharma" />
@@ -371,26 +360,23 @@
       <label>Mobile Number (10 digits) *</label>
       <input type="tel" id="regPhone" maxlength="10" placeholder="9876543210" />
     </div>
-    <div class="form-group">
-      <label>Date of Birth</label>
+    <div id="dobFieldGroup" class="form-group">
+      <label>Date of Birth (Optional)</label>
       <input type="date" id="regDob" />
     </div>
     <div class="form-group">
-      <label>Batch</label>
-      <select id="regBatch">
-        <option value="Morning">Morning (5 AM - 11 AM)</option>
-        <option value="Evening">Evening (4 PM - 11 PM)</option>
-      </select>
+      <label>Preferred Batch</label>
+      <select id="regBatch"></select>
     </div>
     <div class="form-group">
-      <label>Select Membership Plan</label>
+      <label>Membership Plan</label>
       <select id="regPlan"></select>
     </div>
     <div id="refFieldGroup" class="form-group">
-      <label id="regRefLabel">🎁 Friend's Phone / ID (Referral Bonus +7 Free Days • Optional)</label>
-      <input type="text" id="regRef" placeholder="If referred by an existing member" />
+      <label>Referred By (Optional)</label>
+      <input type="text" id="regRef" placeholder="Friend's name, phone, or member ID" />
     </div>
-    <button class="btn" onclick="submitAdmission()">Submit & Mark Entry</button>
+    <button class="btn" onclick="submitAdmission()">Submit Admission</button>
 
     <div class="link-row">
       <button class="link-btn" onclick="showView('recoverView')">Already a member?</button>
@@ -398,57 +384,108 @@
     </div>
   </div>
 
-  <!-- 5. OLD MEMBER RECOVERY -->
+  <!-- 5. EXISTING MEMBER RECOVERY -->
   <div id="recoverView" class="hidden">
-    <h3 style="margin-bottom:10px; font-size:17px;">Link Existing Account</h3>
-    <p style="font-size:13px; color:#8fa6b5; margin-bottom:14px;">Enter your registered mobile number:</p>
+    <h3 style="margin-bottom:10px; font-size:17px;">Link Existing Membership</h3>
+    <p style="font-size:13px; color:#8fa6b5; margin-bottom:14px;">Enter your registered 10-digit mobile number:</p>
     <div class="form-group">
-      <input type="tel" id="recPhone" maxlength="10" placeholder="10-digit Mobile Number" />
+      <input type="tel" id="recPhone" maxlength="10" placeholder="10-digit mobile number" />
     </div>
-    <button class="btn" onclick="recoverMember()">Link Account & Continue</button>
-    <button class="btn btn-secondary" onclick="showView('admissionView')">← Go Back</button>
+    <button class="btn" onclick="recoverMember()">Link & Continue</button>
+    <button class="btn btn-secondary" onclick="showView('admissionView')">Back</button>
   </div>
 
   <!-- 6. GUEST / TRIAL FORM -->
   <div id="guestView" class="hidden">
     <h3 style="margin-bottom:14px; font-size:17px;">1-Day Trial / Guest Entry</h3>
     <div class="form-group">
-      <label>Your Name *</label>
-      <input type="text" id="gName" placeholder="Enter your name" />
+      <label>Full Name *</label>
+      <input type="text" id="gName" placeholder="Enter your full name" />
     </div>
     <div class="form-group">
-      <label>Mobile Number *</label>
-      <input type="tel" id="gPhone" maxlength="10" placeholder="10-digit Number" />
+      <label>Mobile Number (10 digits) *</label>
+      <input type="tel" id="gPhone" maxlength="10" placeholder="9876543210" />
     </div>
-    <div class="form-group">
+    <div id="guestRefGroup" class="form-group">
       <label>Referred By (Optional)</label>
-      <input type="text" id="gRef" placeholder="Friend's name or Direct" />
+      <input type="text" id="gRef" placeholder="Friend's name or walk-in" />
     </div>
     <button class="btn" onclick="submitGuest()">Save Trial Entry</button>
-    <button class="btn btn-secondary" onclick="showView('admissionView')">← Go Back</button>
+    <button class="btn btn-secondary" onclick="showView('admissionView')">Back</button>
   </div>
 </div>
 
 <script>
-  const API_URL = "https://script.google.com/macros/s/AKfycbzA0SIvpR8Wfv04PVmESP898pCuo_EkzVu2Ps9KFTTU01O5GWOL-I20KImfLdZdFePI1Q/exec";
-  const ONESIGNAL_APP_ID = "a48d4187-a88f-41da-8c89-6c446eb13519";
+  // === DUAL-FIREBASE CONFIG ===
+  const GYM_ID = "GFC";
   const STORAGE_KEY = "gfc_member_phone";
+  const PENDING_KEY = "gfc_pending_phone";
 
-  const OFFICIAL_PLANS = [
-    { name: "Basic 1 Month", price: 1000 },
-    { name: "Standard 3 Months", price: 2500 },
-    { name: "Premium 6 Months", price: 4800 },
-    { name: "Ultimate 12 Months", price: 8999 },
-    { name: "Daily Pass (1 Day)", price: 150 },
-    { name: "Basic Cardio 1 Month", price: 1499 },
-    { name: "Standard Cardio 3 Months", price: 3999 },
-    { name: "Premium Cardio 6 Months", price: 7499 },
-    { name: "Ultimate Cardio 12 Months", price: 11999 }
+  const GYM_CONFIG = {
+    apiKey: "AIzaSyC0PljFVtOVU2mZxa41gQlw4NJdMkdROKk",
+    authDomain: "gemini-fitness-club.firebaseapp.com",
+    databaseURL: "https://gemini-fitness-club-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId: "gemini-fitness-club",
+    storageBucket: "gemini-fitness-club.firebasestorage.app",
+    messagingSenderId: "367954128424",
+    appId: "1:367954128424:web:c81370f9bd7c11ad4d0f1d"
+  };
+
+  const LICENSE_CONFIG = {
+    apiKey: "AIzaSyB3QvrVQPmMeeWaPu63HA0DTDpdpRzY41I",
+    authDomain: "smart-gym-license-master.firebaseapp.com",
+    databaseURL: "https://smart-gym-license-master-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId: "smart-gym-license-master",
+    storageBucket: "smart-gym-license-master.firebasestorage.app",
+    messagingSenderId: "356199957877",
+    appId: "1:356199957877:web:c079519469c2b423e33f3c"
+  };
+
+  const gymApp = firebase.initializeApp(GYM_CONFIG, "gym");
+  const licenseApp = firebase.initializeApp(LICENSE_CONFIG, "license");
+  const gymDb = gymApp.database();
+  const licenseDb = licenseApp.database();
+
+  const DEFAULT_PLANS = [
+    { name: "Basic 1 Month", price: 1000, days: 30 },
+    { name: "Standard 3 Months", price: 2500, days: 90 },
+    { name: "Premium 6 Months", price: 4800, days: 180 },
+    { name: "Ultimate 12 Months", price: 8999, days: 365 },
+    { name: "Daily Pass (1 Day)", price: 150, days: 1 },
+    { name: "Basic Cardio 1 Month", price: 1499, days: 30 },
+    { name: "Standard Cardio 3 Months", price: 3999, days: 90 },
+    { name: "Premium Cardio 6 Months", price: 7499, days: 180 },
+    { name: "Ultimate Cardio 12 Months", price: 11999, days: 365 }
   ];
 
-  let activePlans = OFFICIAL_PLANS.slice();
-  let activeOffer = { enabled: false, percent: 0, reason: "" };
-  let osInstance = null;
+  let publicConfig = {
+    gymName: "Gemini Fitness Club",
+    tagline: "FITNESS | POWER | PASSION",
+    address: "19/54, Behind Ganesh Mandir, Patkapur, Kanpur",
+    phones: "9140862941, 6386054491",
+    upiId: "",
+    notice: "",
+    discountEnabled: false,
+    discountPercent: 0,
+    discountReason: "",
+    referralEnabled: true,
+    allowTrialGuest: true,
+    showDobField: true,
+    morningTiming: "5 AM - 11 AM",
+    eveningTiming: "4 PM - 11 PM",
+    extraBatchName: "",
+    extraBatchTiming: "",
+    plans: DEFAULT_PLANS,
+    gpsLockEnabled: false,
+    gymLat: 0,
+    gymLng: 0,
+    gpsRadiusMeters: 80,
+    rewardEnabled: false,
+    rewardTargetScans: 90,
+    rewardTitle: "1 Month Free Reward"
+  };
+
+  let serverTimeOffset = 0;
   let currentMemberPhone = "";
   let needChromeSwitch = false;
   let deferredInstallPrompt = null;
@@ -457,28 +494,64 @@
   const isAndroid = /Android/i.test(navigator.userAgent);
   const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
 
+  function getServerNow() { return Date.now() + serverTimeOffset; }
+
+  function getIstParts(ms) {
+    const ist = new Date((ms || getServerNow()) + (5.5 * 60 * 60 * 1000));
+    const y = ist.getUTCFullYear();
+    const m = String(ist.getUTCMonth() + 1).padStart(2, "0");
+    const d = String(ist.getUTCDate()).padStart(2, "0");
+    let h = ist.getUTCHours();
+    const min = String(ist.getUTCMinutes()).padStart(2, "0");
+    const ampm = h >= 12 ? "PM" : "AM";
+    h = h % 12 || 12;
+    return {
+      isoDate: `${y}-${m}-${d}`,
+      time12: `${String(h).padStart(2, "0")}:${min} ${ampm}`
+    };
+  }
+
+  function calcDaysLeft(expiryIso) {
+    if (!expiryIso || !/^\d{4}-\d{2}-\d{2}/.test(expiryIso)) return 0;
+    const todayIso = getIstParts().isoDate;
+    const t1 = Date.parse(todayIso + "T00:00:00Z");
+    const t2 = Date.parse(expiryIso.substring(0, 10) + "T00:00:00Z");
+    return Math.round((t2 - t1) / 86400000);
+  }
+
+  function calcDistanceMeters(lat1, lon1, lat2, lon2) {
+    const R = 6371000;
+    const toRad = (v) => (v * Math.PI) / 180;
+    const dLat = toRad(lat2 - lat1);
+    const dLon = toRad(lon2 - lon1);
+    const a = Math.sin(dLat / 2) ** 2 +
+      Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+    return Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+  }
+
   function isStandaloneMode() {
     return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
   }
 
   function escapeHtml(str) {
     return String(str || "")
-      .replace(/&/g, "&" + "amp;")
-      .replace(/</g, "&" + "lt;")
-      .replace(/>/g, "&" + "gt;")
-      .replace(/"/g, "&" + "quot;");
+      .replace(/&/g, "&")
+      .replace(/</g, "<")
+      .replace(/>/g, ">")
+      .replace(/"/g, """);
   }
 
-  function showCloudLockedResult(serverMsg) {
-    const cleanMsg = (serverMsg && !/developer/i.test(serverMsg))
-      ? serverMsg
-      : "Cloud Server License expired. Attendance sync is temporarily paused. Please contact Gym Reception.";
-    showResult("red", "🔒", "Cloud Server Paused", cleanMsg, "", "Contact Reception", false);
+  function cleanPhone10(p) { return String(p || "").replace(/\D/g, "").slice(-10); }
+
+  function formatNiceDate(iso) {
+    if (!iso || !/^\d{4}-\d{2}-\d{2}/.test(iso)) return "--";
+    const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    const parts = iso.substring(0, 10).split("-");
+    return `${parts[2]} ${months[parseInt(parts[1], 10) - 1]} ${parts[0]}`;
   }
 
   async function detectBrowserCompatibility() {
     if (!isAndroid || isStandaloneMode()) return;
-
     const ua = navigator.userAgent || "";
     let isBrave = false;
     try {
@@ -486,26 +559,13 @@
         isBrave = await navigator.brave.isBrave();
       }
     } catch (e) {}
-
     const isOtherOrInApp = /EdgA|OPR|SamsungBrowser|MiuiBrowser|UCBrowser|DuckDuckGo|VivoBrowser|HeyTapBrowser|YaBrowser|Firefox|; wv\)|FBAN|FBAV|Instagram|Line|Paytm|PhonePe/i.test(ua);
     const hasChrome = /Chrome\/\d+/i.test(ua);
-
     if (isBrave || isOtherOrInApp || !hasChrome) {
-      activateChromeSwitchUI();
-    } else if (window.location.protocol === "https:") {
-      setTimeout(() => {
-        if (!osInstance && isAndroid) {
-          activateChromeSwitchUI();
-        }
-      }, 6000);
+      needChromeSwitch = true;
+      const banner = document.getElementById("chromeSwitchBanner");
+      if (banner) banner.classList.remove("hidden");
     }
-  }
-
-  function activateChromeSwitchUI() {
-    needChromeSwitch = true;
-    const banner = document.getElementById("chromeSwitchBanner");
-    if (banner) banner.classList.remove("hidden");
-    updatePushUI();
   }
 
   function openInChrome() {
@@ -530,16 +590,14 @@
     const box = document.getElementById("installBox");
     const btn = document.getElementById("btnInstallPwa");
     if (!box || !btn) return;
-
     if (isStandaloneMode() || needChromeSwitch) {
       box.classList.add("hidden");
       return;
     }
-
     box.classList.remove("hidden");
     btn.innerText = deferredInstallPrompt
-      ? "📲 Install GFC Mini-App (1-Tap)"
-      : "📲 Add GFC to Home Screen (Mini App)";
+      ? "Install Quick Check-In App"
+      : "Add to Home Screen";
   }
 
   async function installMiniApp() {
@@ -553,191 +611,12 @@
       }
       return;
     }
-
     if (isIOS) {
-      tip.innerHTML = "🍎 <b>iPhone Guide:</b> Neeche Safari ke <b>Share (⬆️)</b> icon par tap karein → <b>'Add to Home Screen'</b> chunein. Uske baad Home Screen icon se kholne par notifications bhi ON ho jayengi!";
+      tip.innerHTML = "<b>iPhone:</b> Tap the <b>Share</b> icon at the bottom of Safari and choose <b>Add to Home Screen</b>.";
     } else {
-      tip.innerHTML = "📱 <b>Chrome Guide:</b> Upar right corner mein <b>3 dots (⋮)</b> par tap karein → <b>'Add to Home screen'</b> ya <b>'Install app'</b> par tap karein.";
+      tip.innerHTML = "<b>Chrome:</b> Tap the <b>three dots (⋮)</b> in the top-right corner and select <b>Add to Home screen</b>.";
     }
     tip.classList.remove("hidden");
-  }
-
-  function populateBatches(cfg) {
-    const sel = document.getElementById("regBatch");
-    if (!sel) return;
-    const mTime = (cfg && cfg.morningTiming) ? cfg.morningTiming : "5 AM - 11 AM";
-    const eTime = (cfg && cfg.eveningTiming) ? cfg.eveningTiming : "4 PM - 11 PM";
-    const exName = (cfg && cfg.extraBatchName) ? cfg.extraBatchName.trim() : "";
-    const exTime = (cfg && cfg.extraBatchTiming) ? cfg.extraBatchTiming.trim() : "";
-
-    let html = `<option value="Morning">Morning (${escapeHtml(mTime)})</option>`
-             + `<option value="Evening">Evening (${escapeHtml(eTime)})</option>`;
-    if (exName) {
-      const exLabel = exTime ? `${exName} (${exTime})` : exName;
-      html += `<option value="${escapeHtml(exName)}">${escapeHtml(exLabel)}</option>`;
-    }
-    sel.innerHTML = html;
-  }
-
-  function populatePlans() {
-    const sel = document.getElementById("regPlan");
-    const list = (Array.isArray(activePlans) && activePlans.length > 0) ? activePlans : OFFICIAL_PLANS;
-    const disc = activeOffer.enabled && activeOffer.percent > 0 && activeOffer.percent < 100;
-    sel.innerHTML = list.map(p => {
-      const basePrice = Number(p.price || 0);
-      const finalPrice = disc ? Math.round(basePrice * (100 - activeOffer.percent) / 100) : basePrice;
-      const planVal = disc ? `${p.name} (₹${basePrice}) [${activeOffer.percent}% Off]` : `${p.name} (₹${basePrice})`;
-      const label = disc
-        ? `${p.name} — ₹${finalPrice} (${activeOffer.percent}% Off, was ₹${basePrice})`
-        : `${p.name} — ₹${basePrice}`;
-      return `<option value="${escapeHtml(planVal)}" data-fee="${finalPrice}">${escapeHtml(label)}</option>`;
-    }).join("");
-
-    const banner = document.getElementById("offerBanner");
-    if (disc) {
-      const rTxt = activeOffer.reason ? ` — ${activeOffer.reason}` : "";
-      banner.innerText = `🎉 SPECIAL OFFER: ${activeOffer.percent}% OFF${rTxt}`;
-      banner.style.display = "block";
-    } else {
-      banner.style.display = "none";
-    }
-  }
-
-  async function loadPublicOffer() {
-    try {
-      const data = await callAPI({ action: "getPublicOffer" });
-      if (data && data.status === "ok") {
-        activeOffer.enabled = !!data.discountEnabled;
-        activeOffer.percent = Number(data.discountPercent || 0);
-        activeOffer.reason = String(data.discountReason || "");
-
-        const cfg = data.formConfig || {};
-        if (Array.isArray(cfg.plans) && cfg.plans.length > 0) {
-          activePlans = cfg.plans;
-        }
-        populateBatches(cfg);
-        populatePlans();
-
-        if (data.gymName && data.gymName.trim()) {
-          document.getElementById("gymBrandEl").innerText = data.gymName.trim();
-        }
-        if (cfg.tagline && cfg.tagline.trim()) {
-          document.getElementById("gymTaglineEl").innerText = cfg.tagline.trim();
-        }
-        if (data.gymAddress && data.gymAddress.trim()) {
-          document.getElementById("gymAddressEl").innerText = data.gymAddress.trim();
-        }
-        if (data.gymPhone && data.gymPhone.trim()) {
-          document.getElementById("gymPhonesEl").innerText = "📞 " + data.gymPhone.replace(/,/g, " •");
-        }
-        if (data.notice) {
-          const nb = document.getElementById("noticeBox");
-          nb.innerText = "📢 " + data.notice;
-          nb.style.display = "block";
-        }
-
-        const refGroup = document.getElementById("refFieldGroup");
-        const refLabel = document.getElementById("regRefLabel");
-        const refDays = typeof data.referralBonusDays === "number" ? data.referralBonusDays : 7;
-        if (refDays > 0) {
-          refGroup.classList.remove("hidden");
-          refLabel.innerText = `🎁 Friend's Phone / ID (Referral Bonus +${refDays} Free Days • Optional)`;
-        } else {
-          refGroup.classList.add("hidden");
-        }
-
-        const guestBtn = document.getElementById("btnOpenGuestForm");
-        if (guestBtn) {
-          if (cfg.allowTrialGuest === false) guestBtn.classList.add("hidden");
-          else guestBtn.classList.remove("hidden");
-        }
-      }
-    } catch (e) {}
-  }
-
-  function cleanPhone10(p) { return String(p || "").replace(/\D/g, "").slice(-10); }
-
-  function formatNiceDate(iso) {
-    if (!iso || !/^\d{4}-\d{2}-\d{2}/.test(iso)) return "--";
-    const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-    const parts = iso.substring(0, 10).split("-");
-    return `${parts[2]} ${months[parseInt(parts[1], 10) - 1]} ${parts[0]}`;
-  }
-
-  window.OneSignalDeferred = window.OneSignalDeferred || [];
-  OneSignalDeferred.push(async function(OneSignal) {
-    try {
-      await OneSignal.init({
-        appId: ONESIGNAL_APP_ID,
-        serviceWorkerPath: "/gemini-fitness-club/OneSignalSDKWorker.js",
-        serviceWorkerParam: { scope: "/gemini-fitness-club/" }
-      });
-      osInstance = OneSignal;
-      const saved = cleanPhone10(currentMemberPhone || localStorage.getItem(STORAGE_KEY));
-      if (saved.length === 10 && OneSignal.Notifications.permission) {
-        await OneSignal.login("gfc_" + saved);
-      }
-      updatePushUI();
-    } catch (e) {}
-  });
-
-  function updatePushUI() {
-    const btn = document.getElementById("btnEnablePush");
-    const btnChrome = document.getElementById("btnPushChromeSwitch");
-    const pill = document.getElementById("pushActivePill");
-    if (!btn || !btnChrome || !pill) return;
-
-    if (osInstance && osInstance.Notifications.permission) {
-      btn.classList.add("hidden");
-      btnChrome.classList.add("hidden");
-      pill.classList.remove("hidden");
-      return;
-    }
-
-    pill.classList.add("hidden");
-    if (needChromeSwitch) {
-      btn.classList.add("hidden");
-      btnChrome.classList.remove("hidden");
-    } else {
-      btnChrome.classList.add("hidden");
-      btn.classList.remove("hidden");
-    }
-  }
-
-  async function linkPushSilently(phone) {
-    const p = cleanPhone10(phone);
-    currentMemberPhone = p;
-    if (osInstance && p.length === 10 && osInstance.Notifications.permission) {
-      try { await osInstance.login("gfc_" + p); } catch (e) {}
-    }
-    updatePushUI();
-  }
-
-  async function enableGymAlerts() {
-    const btn = document.getElementById("btnEnablePush");
-    const p = cleanPhone10(currentMemberPhone || localStorage.getItem(STORAGE_KEY));
-    if (!osInstance) {
-      if (isAndroid) {
-        activateChromeSwitchUI();
-        openInChrome();
-      } else {
-        alert("Alerts are loading — please tap again in 2 seconds (or add to Home Screen on iPhone).");
-      }
-      return;
-    }
-    btn.innerText = "⏳ Connecting...";
-    try {
-      await osInstance.Notifications.requestPermission();
-      if (osInstance.Notifications.permission) {
-        try { await osInstance.User.PushSubscription.optIn(); } catch (e) {}
-        if (p.length === 10) await osInstance.login("gfc_" + p);
-        updatePushUI();
-      } else {
-        btn.innerText = "⚠️ Please Allow Notifications in Chrome Settings";
-      }
-    } catch (e) {
-      btn.innerText = "🔔 Turn ON Gym Updates & Holiday Alerts";
-    }
   }
 
   function showView(id) {
@@ -752,62 +631,144 @@
     showView("loadingView");
   }
 
-  function getStatusBadgeText(data) {
-    const fs = (data.feeStatus || "").toLowerCase();
-    const dueAmt = Number(data.dueAmount || 0);
-    if (dueAmt > 0) return "⚠️ ₹" + dueAmt + " Balance Due";
-    if (fs === "expired") return "🚨 FEES EXPIRED";
-    if (fs === "frozen") return "❄️ Plan Frozen";
-    if (fs === "pending") return "⏳ Pending Approval";
-    return `✅ Active • ${data.daysLeft} days left`;
+  function applyPublicConfig() {
+    const cfg = publicConfig;
+    document.title = `${cfg.gymName || "Gym"} — Smart Entry`;
+    document.getElementById("gymBrandEl").innerText = cfg.gymName || "Gemini Fitness Club";
+    document.getElementById("gymTaglineEl").innerText = cfg.tagline || "FITNESS | POWER | PASSION";
+    document.getElementById("gymAddressEl").innerText = cfg.address || "";
+    document.getElementById("gymPhonesEl").innerText = cfg.phones ? ("📞 " + cfg.phones.replace(/,/g, " •")) : "";
+
+    const nb = document.getElementById("noticeBox");
+    if (cfg.notice && cfg.notice.trim()) {
+      nb.innerText = "📢 " + cfg.notice.trim();
+      nb.style.display = "block";
+    } else {
+      nb.style.display = "none";
+    }
+
+    // Batches
+    const bSel = document.getElementById("regBatch");
+    let bHtml = `<option value="Morning">Morning (${escapeHtml(cfg.morningTiming || "5 AM - 11 AM")})</option>`
+              + `<option value="Evening">Evening (${escapeHtml(cfg.eveningTiming || "4 PM - 11 PM")})</option>`;
+    if (cfg.extraBatchName && cfg.extraBatchName.trim()) {
+      const exLabel = cfg.extraBatchTiming
+        ? `${cfg.extraBatchName.trim()} (${cfg.extraBatchTiming.trim()})`
+        : cfg.extraBatchName.trim();
+      bHtml += `<option value="${escapeHtml(cfg.extraBatchName.trim())}">${escapeHtml(exLabel)}</option>`;
+    }
+    bSel.innerHTML = bHtml;
+
+    // Plans & Offers
+    const pSel = document.getElementById("regPlan");
+    const list = (Array.isArray(cfg.plans) && cfg.plans.length > 0) ? cfg.plans : DEFAULT_PLANS;
+    const disc = !!cfg.discountEnabled && Number(cfg.discountPercent) > 0 && Number(cfg.discountPercent) < 100;
+    pSel.innerHTML = list.map(p => {
+      const basePrice = Number(p.price || 0);
+      const finalPrice = disc ? Math.round(basePrice * (100 - Number(cfg.discountPercent)) / 100) : basePrice;
+      const planVal = disc ? `${p.name} (₹${basePrice}) [${cfg.discountPercent}% Off]` : `${p.name} (₹${basePrice})`;
+      const label = disc
+        ? `${p.name} — ₹${finalPrice} (${cfg.discountPercent}% Off, regular ₹${basePrice})`
+        : `${p.name} — ₹${basePrice}`;
+      return `<option value="${escapeHtml(planVal)}" data-fee="${finalPrice}">${escapeHtml(label)}</option>`;
+    }).join("");
+
+    const ob = document.getElementById("offerBanner");
+    if (disc) {
+      const rTxt = cfg.discountReason ? ` — ${cfg.discountReason}` : "";
+      ob.innerText = `SPECIAL OFFER: ${cfg.discountPercent}% OFF${rTxt}`;
+      ob.style.display = "block";
+    } else {
+      ob.style.display = "none";
+    }
+
+    // Dynamic Field Visibility
+    document.getElementById("refFieldGroup").classList.toggle("hidden", cfg.referralEnabled === false);
+    document.getElementById("guestRefGroup").classList.toggle("hidden", cfg.referralEnabled === false);
+    document.getElementById("dobFieldGroup").classList.toggle("hidden", cfg.showDobField === false);
+    document.getElementById("btnOpenGuestForm").classList.toggle("hidden", cfg.allowTrialGuest === false);
   }
 
-  function renderSelfCardAndUpi(data) {
+  function resolveMemberStatus(member) {
+    const rawStatus = (member.feeStatus || "Active");
+    const daysLeft = member.expiryDate ? calcDaysLeft(member.expiryDate) : 0;
+    let effectiveStatus = rawStatus;
+    if (rawStatus !== "Frozen" && rawStatus !== "Pending" && member.expiryDate && daysLeft < 0) {
+      effectiveStatus = "Expired";
+    }
+    return { effectiveStatus, daysLeft };
+  }
+
+  function getStatusBadgeText(member) {
+    const { effectiveStatus, daysLeft } = resolveMemberStatus(member);
+    const dueAmt = Number(member.dueAmount || 0);
+    if (dueAmt > 0) return `Balance Due: ₹${dueAmt}`;
+    if (effectiveStatus === "Expired") return "Membership Expired";
+    if (effectiveStatus === "Frozen") return "Plan Frozen";
+    if (effectiveStatus === "Pending") return "Pending Approval";
+    return `Active • ${daysLeft} ${daysLeft === 1 ? "day" : "days"} left`;
+  }
+
+  function renderSelfCardAndUpi(member) {
     const scBox = document.getElementById("selfCardBox");
     const upiBox = document.getElementById("upiPayBox");
     const dueTile = document.getElementById("scDueTile");
+    const rewardTile = document.getElementById("scRewardTile");
 
-    if (!data || !data.expiryDate) {
+    if (!member) {
       scBox.classList.add("hidden");
       upiBox.classList.add("hidden");
       return;
     }
 
-    document.getElementById("scExpiry").innerText = formatNiceDate(data.expiryDate);
-    document.getElementById("scVisits").innerText = (data.monthVisits || 0) + " Days";
-    document.getElementById("scPlan").innerText = data.plan || "Standard Plan";
+    const { effectiveStatus, daysLeft } = resolveMemberStatus(member);
+    document.getElementById("scExpiry").innerText = formatNiceDate(member.expiryDate);
+    document.getElementById("scVisits").innerText = `${Number(member.totalScans || 0)} Days`;
+    document.getElementById("scPlan").innerText = member.plan || "Standard Plan";
 
-    const dueAmt = Number(data.dueAmount || 0);
+    // Optional No-Reset Check-In Reward Progress
+    if (publicConfig.rewardEnabled && Number(publicConfig.rewardTargetScans) > 0) {
+      const target = Number(publicConfig.rewardTargetScans);
+      const scans = Number(member.totalScans || 0);
+      const pct = Math.min(100, Math.round((scans / target) * 100));
+      document.getElementById("scRewardLabel").innerText = publicConfig.rewardTitle || "Check-In Reward Progress";
+      document.getElementById("scRewardVal").innerText = `${scans} / ${target} Check-Ins (${pct}%)`;
+      document.getElementById("scRewardBar").style.width = `${pct}%`;
+      rewardTile.classList.remove("hidden");
+    } else {
+      rewardTile.classList.add("hidden");
+    }
+
+    const dueAmt = Number(member.dueAmount || 0);
     if (dueAmt > 0) {
-      document.getElementById("scDueVal").innerText = "₹" + dueAmt + " Pending";
+      document.getElementById("scDueVal").innerText = `₹${dueAmt} Pending`;
       dueTile.classList.remove("hidden");
     } else {
       dueTile.classList.add("hidden");
     }
     scBox.classList.remove("hidden");
 
-    const upiId = (data.upiId || "").trim();
-    const fs = (data.feeStatus || "").toLowerCase();
-    const dLeft = typeof data.daysLeft === "number" ? data.daysLeft : 99;
-    const needRenewalPay = fs !== "frozen" && (fs === "expired" || fs === "pending" || dLeft <= 5);
+    const upiId = (publicConfig.upiId || "").trim();
+    const needRenewalPay = effectiveStatus !== "Frozen" &&
+      (effectiveStatus === "Expired" || effectiveStatus === "Pending" || daysLeft <= 5);
 
     if (upiId && (dueAmt > 0 || needRenewalPay)) {
-      const payNow = dueAmt > 0 ? dueAmt : (data.feeAmount || 1000);
-      const gName = data.gymName || "Gemini Fitness Club";
-      const note = (dueAmt > 0 ? "Balance Due - " : "Gym Fees - ") + (data.name || "Member");
+      const payNow = dueAmt > 0 ? dueAmt : Number(member.feeAmount || 1000);
+      const gName = publicConfig.gymName || "Gemini Fitness Club";
+      const note = (dueAmt > 0 ? "Balance Due - " : "Gym Fees - ") + (member.name || "Member");
       const upiUrl = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(gName)}&am=${encodeURIComponent(payNow)}&cu=INR&tn=${encodeURIComponent(note)}`;
       const btn = document.getElementById("btnUpiPay");
       btn.href = upiUrl;
       btn.innerText = dueAmt > 0
-        ? `💳 Pay ₹${payNow} Balance via UPI`
-        : `💳 Pay ₹${payNow} via UPI (GPay / PhonePe)`;
+        ? `Pay ₹${payNow} Balance via UPI`
+        : `Pay ₹${payNow} via UPI (GPay / PhonePe)`;
       upiBox.classList.remove("hidden");
     } else {
       upiBox.classList.add("hidden");
     }
   }
 
-  function showResult(type, icon, title, msg, timeText, badgeText, isAdmittedMember, selfData) {
+  function showResult(type, icon, title, msg, timeText, badgeText, memberData) {
     const card = document.getElementById("passCard");
     const badge = document.getElementById("statusBadge");
     const cls = type === "green" ? "green" : type === "red" ? "red" : type === "blue" ? "blue" : "yellow";
@@ -821,25 +782,75 @@
     badge.innerText = badgeText || "";
     badge.style.display = badgeText ? "inline-block" : "none";
 
-    renderSelfCardAndUpi(isAdmittedMember ? selfData : null);
+    renderSelfCardAndUpi(memberData || null);
 
-    const pushBox = document.getElementById("pushBox");
-    if (isAdmittedMember) {
-      pushBox.classList.remove("hidden");
-      updatePushUI();
+    if (memberData) {
       updateInstallUI();
+      document.getElementById("btnSwitchAccount").classList.remove("hidden");
     } else {
-      pushBox.classList.add("hidden");
       document.getElementById("installBox").classList.add("hidden");
+      document.getElementById("btnSwitchAccount").classList.add("hidden");
     }
     showView("resultView");
   }
 
-  function showConfirmPrompt(mode, phone, gps, data) {
-    pendingScan = { mode, phone, gps, data };
+  function switchAccount() {
+    localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem(PENDING_KEY);
+    currentMemberPhone = "";
+    showView("recoverView");
+  }
+
+  function getGPS() {
+    return new Promise((resolve) => {
+      if (!navigator.geolocation) return resolve(null);
+      navigator.geolocation.getCurrentPosition(
+        (pos) => resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
+        () => resolve(null),
+        { enableHighAccuracy: true, timeout: 6000 }
+      );
+    });
+  }
+
+  async function verifyLicense() {
+    // Sync Firebase server time offset to prevent device clock tampering
+    try {
+      await Promise.race([
+        licenseDb.ref(".info/serverTimeOffset").once("value").then(s => {
+          serverTimeOffset = Number(s.val() || 0);
+        }),
+        new Promise(res => setTimeout(res, 2500))
+      ]);
+    } catch (e) {}
+
+    const snap = await licenseDb.ref(`gyms/${GYM_ID}`).once("value");
+    const lic = snap.val();
+    if (!lic) return { ok: false, message: "System configuration unavailable. Please contact Gym Reception." };
+    if (String(lic.status || "").toUpperCase() !== "ACTIVE") {
+      return { ok: false, message: lic.message || "Attendance service is temporarily paused. Please contact Gym Reception." };
+    }
+    if (lic.validTill && getServerNow() > Number(lic.validTill)) {
+      return { ok: false, message: lic.message || "Gym subscription has expired. Please contact Gym Reception." };
+    }
+    return { ok: true };
+  }
+
+  async function loadPublicConfig() {
+    try {
+      const snap = await gymDb.ref("publicConfig").once("value");
+      const val = snap.val();
+      if (val && typeof val === "object") {
+        publicConfig = Object.assign({}, publicConfig, val);
+      }
+    } catch (e) {}
+    applyPublicConfig();
+  }
+
+  function showConfirmPrompt(mode, phone, member) {
+    pendingScan = { mode, phone, member };
     const isOut = mode === "OUT";
-    const fs = (data.feeStatus || "").toLowerCase();
-    const isExp = fs === "expired";
+    const { effectiveStatus } = resolveMemberStatus(member);
+    const isExp = effectiveStatus === "Expired";
 
     const card = document.getElementById("confirmCard");
     const badge = document.getElementById("confirmBadge");
@@ -847,24 +858,24 @@
     const btnNo = document.getElementById("btnConfirmNo");
 
     card.className = "pass-box " + (isExp ? "pass-red" : isOut ? "pass-yellow" : "pass-green");
-    badge.className = "badge " + (isExp ? "badge-red" : (fs === "pending" || Number(data.dueAmount || 0) > 0) ? "badge-yellow" : "badge-green");
+    badge.className = "badge " + (isExp ? "badge-red" : (effectiveStatus === "Pending" || Number(member.dueAmount || 0) > 0) ? "badge-yellow" : "badge-green");
 
     document.getElementById("confirmIcon").innerText = isOut ? "👋" : "💪";
-    document.getElementById("confirmTitle").innerText = (isOut ? "Hello, " : "Welcome, ") + (data.name || "Member") + "!";
+    document.getElementById("confirmTitle").innerText = `${isOut ? "Hello" : "Welcome"}, ${member.name || "Member"}!`;
     document.getElementById("confirmSub").innerText = isOut
-      ? "Aaj IN Time: " + (data.inTime || "--")
-      : "Aaj ka Check-IN abhi nahi hua hai.";
-    badge.innerText = getStatusBadgeText(data);
+      ? `Checked in today at ${member.lastInTime || "--"}`
+      : "You have not checked in yet today.";
+    badge.innerText = getStatusBadgeText(member);
 
     document.getElementById("confirmQuestionText").innerText = isOut
-      ? "Kya aap abhi Check-OUT karna chahte hain?"
-      : "Kya aap abhi Check-IN karna chahte hain?";
+      ? "Would you like to check out now?"
+      : "Would you like to check in now?";
 
     btnYes.disabled = false;
     btnNo.disabled = false;
     btnYes.className = isOut ? "btn btn-out" : "btn";
-    btnYes.innerText = isOut ? "✅ Yes, Check-OUT" : "✅ Yes, Check-IN";
-    btnNo.innerText = "❌ No, Abhi Nahi";
+    btnYes.innerText = isOut ? "Yes, Check Out" : "Yes, Check In";
+    btnNo.innerText = "Not Now";
 
     showView("confirmView");
   }
@@ -873,204 +884,294 @@
     if (!pendingScan) return;
     document.getElementById("btnConfirmYes").disabled = true;
     document.getElementById("btnConfirmNo").disabled = true;
-    const { phone, gps, mode } = pendingScan;
-    executeConfirmedScan(phone, gps, mode);
+    executeConfirmedScan(pendingScan.phone, pendingScan.member, pendingScan.mode);
   }
 
   function handleConfirmNo() {
     if (!pendingScan) return;
-    const { data, mode } = pendingScan;
+    const { member, mode } = pendingScan;
     const subText = mode === "OUT"
-      ? "Aap abhi gym mein INSIDE hain (IN: " + (data.inTime || "--") + ")."
-      : "Koi entry mark nahi ki gayi. Aap apna Plan Status neeche dekh sakte hain.";
+      ? `You are currently checked in (IN: ${member.lastInTime || "--"}).`
+      : "No attendance was marked. You can review your membership status below.";
     document.getElementById("btnRefreshScan").innerText = mode === "OUT"
-      ? "🔄 Check-OUT Option Wapas Kholein"
-      : "🔄 Check-IN Option Wapas Kholein";
-    showResult("blue", "👍", "Hello, " + (data.name || "Member") + "!", subText,
-      "", getStatusBadgeText(data), true, data);
-  }
-
-  function getGPS() {
-    return new Promise((resolve) => {
-      if (!navigator.geolocation) return resolve({ lat: "", lng: "" });
-      navigator.geolocation.getCurrentPosition(
-        (pos) => resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
-        () => resolve({ lat: "", lng: "" }),
-        { enableHighAccuracy: true, timeout: 6000 }
-      );
-    });
-  }
-
-  async function callAPI(params) {
-    const qs = new URLSearchParams(params).toString();
-    const res = await fetch(API_URL + "?" + qs, { method: "GET", redirect: "follow" });
-    const text = await res.text();
-    try { return JSON.parse(text); } catch (err) { throw new Error("Server Response: " + text.substring(0, 80)); }
+      ? "Open Check-Out Option"
+      : "Open Check-In Option";
+    showResult("blue", "👍", `Hello, ${member.name || "Member"}!`, subText,
+      "", getStatusBadgeText(member), member);
   }
 
   async function checkBeforeScan(phone) {
-    setLoading("Verifying location & membership status...");
-    const gps = await getGPS();
+    setLoading("Verifying membership & location...");
     try {
-      const data = await callAPI({ action: "getMemberScanStatus", phone: phone, lat: gps.lat, lng: gps.lng });
+      const snap = await gymDb.ref(`qrDirectory/${phone}`).once("value");
+      const member = snap.val();
 
-      if (data.notice) {
-        const nb = document.getElementById("noticeBox");
-        nb.innerText = "📢 " + data.notice;
-        nb.style.display = "block";
-      }
-
-      if (data.status === "locked") {
-        showCloudLockedResult(data.message);
-      } else if (data.status === "not_found") {
+      if (!member) {
+        const pendingPhone = localStorage.getItem(PENDING_KEY);
+        if (pendingPhone === phone) {
+          showResult("yellow", "⏳", "Admission Pending Approval",
+            "Your admission request has been received. Please complete verification at Gym Reception to activate QR check-in.",
+            `Mobile: ${phone}`, "Pending Reception Approval", null);
+          document.getElementById("btnSwitchAccount").classList.remove("hidden");
+          return;
+        }
         localStorage.removeItem(STORAGE_KEY);
         showView("admissionView");
-        loadPublicOffer();
-      } else if (data.status === "frozen") {
-        linkPushSilently(phone);
-        showResult("blue", "❄️", "Plan Frozen (Hold)", data.message, "Member: " + data.name, "Contact Reception to Resume", true, data);
-      } else if (data.status === "done_today") {
-        linkPushSilently(phone);
-        showResult("green", "💪", "Aaj ka Workout Complete!", data.message, "Member: " + data.name, "See you tomorrow (1/Day Limit)", true, data);
-      } else if (data.status === "gps_blocked") {
-        linkPushSilently(phone);
-        showResult("yellow", "📍", "Hello, " + (data.name || "Member") + "!", data.message,
-          "You can check your Plan Status & pay via UPI below", getStatusBadgeText(data), true, data);
-      } else if (data.status === "confirm_in") {
-        linkPushSilently(phone);
-        showConfirmPrompt("IN", phone, gps, data);
-      } else if (data.status === "confirm_out") {
-        linkPushSilently(phone);
-        showConfirmPrompt("OUT", phone, gps, data);
-      } else {
-        showResult("red", "⚠️", "Status Error", data.message || "Please try again.", "", "Try Again", false);
+        return;
       }
+
+      localStorage.removeItem(PENDING_KEY);
+      const { effectiveStatus } = resolveMemberStatus(member);
+      const todayIso = getIstParts().isoDate;
+
+      if (effectiveStatus === "Frozen") {
+        showResult("blue", "❄️", "Membership Frozen",
+          "Your membership is currently on hold. Please contact reception to resume your plan.",
+          `Member: ${member.name}`, "Plan Frozen", member);
+        return;
+      }
+
+      const checkedInToday = member.lastScanDate === todayIso && member.isInside === true;
+      const completedToday = member.lastScanDate === todayIso && member.isInside === false && !!member.lastOutTime;
+
+      if (completedToday) {
+        showResult("green", "💪", "Workout Complete for Today!",
+          `IN: ${member.lastInTime || "--"} • OUT: ${member.lastOutTime || "--"}`,
+          `Member: ${member.name}`, "See you tomorrow (1/Day Limit)", member);
+        return;
+      }
+
+      // Verify GPS lock if enabled in gym settings
+      if (publicConfig.gpsLockEnabled && Number(publicConfig.gymLat) && Number(publicConfig.gymLng)) {
+        const gps = await getGPS();
+        const maxDist = Number(publicConfig.gpsRadiusMeters || 80);
+        if (!gps) {
+          showResult("yellow", "📍", `Hello, ${member.name}!`,
+            "Location permission is required to mark attendance at the gym gate. Please enable GPS and try again.",
+            "You can still view your membership details below.", getStatusBadgeText(member), member);
+          return;
+        }
+        const dist = calcDistanceMeters(gps.lat, gps.lng, Number(publicConfig.gymLat), Number(publicConfig.gymLng));
+        if (dist > maxDist) {
+          showResult("yellow", "📍", `Hello, ${member.name}!`,
+            `You are approximately ${dist}m away from the gym. Please scan at the gym gate (within ${maxDist}m).`,
+            "You can still check your plan status below.", getStatusBadgeText(member), member);
+          return;
+        }
+      }
+
+      showConfirmPrompt(checkedInToday ? "OUT" : "IN", phone, member);
     } catch (e) {
-      showResult("red", "❌", "Error", e.message, "", "Try Again", false);
+      showResult("red", "❌", "Connection Error", "Unable to reach the server. Please check your internet and try again.", "", "Retry", null);
     }
   }
 
-  async function executeConfirmedScan(phone, gps, confirmAction) {
-    setLoading(confirmAction === "OUT" ? "Marking Check-OUT..." : "Marking Check-IN...");
-    document.getElementById("btnRefreshScan").innerText = "🔄 Refresh / Scan Again";
+  async function executeConfirmedScan(phone, member, mode) {
+    setLoading(mode === "OUT" ? "Marking Check-Out..." : "Marking Check-In...");
+    document.getElementById("btnRefreshScan").innerText = "Refresh / Scan Again";
+
     try {
-      const data = await callAPI({
-        action: "scanAttendance",
-        phone: phone,
-        lat: gps.lat,
-        lng: gps.lng,
-        confirmAction: confirmAction
-      });
+      const nowMs = getServerNow();
+      const { isoDate, time12 } = getIstParts(nowMs);
+      const { effectiveStatus, daysLeft } = resolveMemberStatus(member);
+      const memberId = member.memberId || ("M" + phone.slice(-4));
 
-      if (data.notice) {
-        const nb = document.getElementById("noticeBox");
-        nb.innerText = "📢 " + data.notice;
-        nb.style.display = "block";
-      }
+      if (mode === "IN") {
+        const newTotalScans = Number(member.totalScans || 0) + 1;
 
-      if (data.status === "locked") {
-        showCloudLockedResult(data.message);
-      } else if (data.status === "not_found") {
-        localStorage.removeItem(STORAGE_KEY);
-        showView("admissionView");
-        loadPublicOffer();
-      } else if (data.status === "error") {
-        showResult("red", "⚠️", "Entry Failed", data.message, "", "Try Again", false);
-      } else if (data.status === "gps_blocked") {
-        linkPushSilently(phone);
-        showResult("yellow", "📍", "Hello, " + (data.name || "Member") + "!", data.message,
-          "You can check your Plan Status & pay via UPI below", getStatusBadgeText(data), true, data);
-      } else if (data.status === "frozen") {
-        linkPushSilently(phone);
-        showResult("blue", "❄️", "Plan Frozen (Hold)", data.message, "Member: " + data.name, "Contact Reception to Resume", true, data);
-      } else if (data.status === "already_in") {
-        linkPushSilently(phone);
-        const color = data.feeStatus === "Expired" ? "red" : "yellow";
-        showResult(color, "ℹ️", "Already Checked-IN", data.message, "Member: " + data.name, data.feeStatus === "Expired" ? "FEES EXPIRED" : "Active", true, data);
-      } else if (data.status === "done_today") {
-        linkPushSilently(phone);
-        showResult("green", "💪", "Aaj ka Workout Complete!", data.message, "Member: " + data.name, "See you tomorrow (1/Day Limit)", true, data);
-      } else if (data.status === "success") {
-        linkPushSilently(phone);
-        if (data.type === "CHECK_IN") {
-          const isExp = data.feeStatus === "Expired";
-          const isPend = data.feeStatus === "Pending";
-          const color = isExp ? "red" : isPend ? "yellow" : "green";
-          const icon = isExp ? "🚨" : "✅";
-          const badge = isExp ? "FEES EXPIRED - Pay Now" : isPend ? "Pending Approval" : `🔥 Streak: ${data.streak} | ${data.daysLeft} days left`;
-          showResult(color, icon, "Welcome, " + data.name + "!", "Check-IN Successful", "Time: " + data.time, badge, true, data);
-        } else if (data.type === "CHECK_OUT") {
-          showResult("green", "👋", "Check-OUT Done!", `Great workout, ${data.name}!`, `Exit: ${data.time} • Total: ${data.duration} min`, `🔥 Streak: ${data.streak}`, true, data);
-        }
+        await Promise.all([
+          gymDb.ref(`qrDirectory/${phone}`).update({
+            isInside: true,
+            lastInTime: time12,
+            lastOutTime: "",
+            lastScanDate: isoDate,
+            totalScans: newTotalScans
+          }),
+          gymDb.ref(`liveInside/${memberId}`).set({
+            memberId: memberId,
+            name: member.name || "Member",
+            phone: phone,
+            inTime: time12,
+            inTimestamp: nowMs,
+            feeStatus: effectiveStatus
+          }),
+          gymDb.ref(`attendance/${isoDate}`).push({
+            memberId: memberId,
+            name: member.name || "Member",
+            phone: phone,
+            type: "IN",
+            time: time12,
+            timestamp: nowMs,
+            feeStatus: effectiveStatus
+          })
+        ]);
+
+        const updatedMember = Object.assign({}, member, {
+          isInside: true,
+          lastInTime: time12,
+          lastOutTime: "",
+          lastScanDate: isoDate,
+          totalScans: newTotalScans
+        });
+
+        const isExp = effectiveStatus === "Expired";
+        const isPend = effectiveStatus === "Pending";
+        const color = isExp ? "red" : isPend ? "yellow" : "green";
+        const icon = isExp ? "🚨" : "✅";
+        const badge = isExp
+          ? "Membership Expired — Please Renew"
+          : isPend
+            ? "Pending Approval"
+            : `Active • ${daysLeft} ${daysLeft === 1 ? "day" : "days"} left`;
+
+        showResult(color, icon, `Welcome, ${member.name}!`, "Check-In Successful", `Entry Time: ${time12}`, badge, updatedMember);
+      } else {
+        let durationMin = 0;
+        try {
+          const liveSnap = await gymDb.ref(`liveInside/${memberId}`).once("value");
+          const liveVal = liveSnap.val();
+          if (liveVal && liveVal.inTimestamp) {
+            durationMin = Math.max(1, Math.round((nowMs - Number(liveVal.inTimestamp)) / 60000));
+          }
+        } catch (e) {}
+
+        await Promise.all([
+          gymDb.ref(`qrDirectory/${phone}`).update({
+            isInside: false,
+            lastOutTime: time12
+          }),
+          gymDb.ref(`liveInside/${memberId}`).remove(),
+          gymDb.ref(`attendance/${isoDate}`).push({
+            memberId: memberId,
+            name: member.name || "Member",
+            phone: phone,
+            type: "OUT",
+            time: time12,
+            timestamp: nowMs,
+            durationMin: durationMin,
+            feeStatus: effectiveStatus
+          })
+        ]);
+
+        const updatedMember = Object.assign({}, member, {
+          isInside: false,
+          lastOutTime: time12
+        });
+
+        const timeLine = durationMin > 0
+          ? `Exit Time: ${time12} • Duration: ${durationMin} min`
+          : `Exit Time: ${time12}`;
+        showResult("green", "👋", "Check-Out Complete!", `Great workout, ${member.name}!`, timeLine, "See You Tomorrow", updatedMember);
       }
     } catch (e) {
-      showResult("red", "❌", "Error", e.message, "", "Try Again", false);
+      showResult("red", "⚠️", "Action Failed", "Could not save your attendance. Please try again.", "", "Retry", member);
     }
   }
 
   async function submitAdmission() {
     const name = document.getElementById("regName").value.trim();
     const phone = cleanPhone10(document.getElementById("regPhone").value.trim());
-    const dob = document.getElementById("regDob").value;
+    const dob = document.getElementById("regDob").value || "";
     const batch = document.getElementById("regBatch").value;
-    const referredBy = document.getElementById("regRef").value.trim();
+    const referredBy = publicConfig.referralEnabled === false ? "" : document.getElementById("regRef").value.trim();
     const planEl = document.getElementById("regPlan");
     const plan = planEl.value;
-    const fee = planEl.options[planEl.selectedIndex].getAttribute("data-fee");
+    const fee = Number(planEl.options[planEl.selectedIndex].getAttribute("data-fee") || 0);
 
-    if (!name || phone.length < 10) return alert("Please enter a valid name and 10-digit mobile number!");
+    if (!name || phone.length < 10) {
+      return alert("Please enter your full name and a valid 10-digit mobile number.");
+    }
 
-    setLoading("Saving admission...");
+    setLoading("Submitting admission...");
     try {
-      const data = await callAPI({ action: "registerMember", name, phone, dob, batch, plan, fee, referredBy });
-      if (data.status === "locked") {
-        showCloudLockedResult(data.message);
-      } else if (data.status === "exists") {
+      // Check if member already exists in qrDirectory
+      const existingSnap = await gymDb.ref(`qrDirectory/${phone}`).once("value");
+      if (existingSnap.exists()) {
         localStorage.setItem(STORAGE_KEY, phone);
+        currentMemberPhone = phone;
         checkBeforeScan(phone);
-      } else if (data.status === "success") {
-        localStorage.setItem(STORAGE_KEY, phone);
-        linkPushSilently(phone);
-        showResult("yellow", "🎉", "Welcome, " + data.name + "!", data.message, "Day-1 Entry: " + data.time, "ID: " + data.memberId, true, data);
-      } else {
-        showResult("red", "⚠️", "Error", data.message, "", "Try Again", false);
+        return;
       }
+
+      const nowMs = getServerNow();
+      const { isoDate, time12 } = getIstParts(nowMs);
+
+      await gymDb.ref("pendingAdmissions").push({
+        name,
+        phone,
+        dob,
+        batch,
+        plan,
+        fee,
+        referredBy,
+        date: isoDate,
+        time: time12,
+        timestamp: nowMs,
+        status: "Pending"
+      });
+
+      localStorage.setItem(STORAGE_KEY, phone);
+      localStorage.setItem(PENDING_KEY, phone);
+      currentMemberPhone = phone;
+
+      showResult("yellow", "🎉", `Welcome, ${name}!`,
+        "Your admission form has been submitted. Please confirm your membership at Gym Reception.",
+        `Submitted: ${time12} • Plan: ${plan}`, "Pending Approval", null);
+      document.getElementById("btnSwitchAccount").classList.remove("hidden");
     } catch (e) {
-      showResult("red", "❌", "Error", e.message, "", "Try Again", false);
+      showResult("red", "⚠️", "Submission Error", "Could not submit your admission form. Please try again.", "", "Retry", null);
     }
   }
 
   function recoverMember() {
     const phone = cleanPhone10(document.getElementById("recPhone").value.trim());
-    if (phone.length < 10) return alert("Please enter a 10-digit mobile number!");
+    if (phone.length < 10) return alert("Please enter a valid 10-digit mobile number.");
     localStorage.setItem(STORAGE_KEY, phone);
+    currentMemberPhone = phone;
     checkBeforeScan(phone);
   }
 
   async function submitGuest() {
     const name = document.getElementById("gName").value.trim();
     const phone = cleanPhone10(document.getElementById("gPhone").value.trim());
-    const referredBy = document.getElementById("gRef").value.trim();
-    if (!name || phone.length < 10) return alert("Please enter your name and 10-digit number!");
+    const referredBy = publicConfig.referralEnabled === false ? "" : document.getElementById("gRef").value.trim();
+
+    if (!name || phone.length < 10) {
+      return alert("Please enter your full name and a valid 10-digit mobile number.");
+    }
 
     setLoading("Saving trial entry...");
     try {
-      const data = await callAPI({ action: "guestEntry", name, phone, referredBy });
-      if (data.status === "locked") {
-        showCloudLockedResult(data.message);
-      } else {
-        showResult("green", "🏋️", "Trial Entry Saved!", data.message, "Welcome to Gemini Fitness Club", "1-Day Trial", false);
-      }
+      const nowMs = getServerNow();
+      const { isoDate, time12 } = getIstParts(nowMs);
+      await gymDb.ref("guestTrials").push({
+        name,
+        phone,
+        referredBy,
+        date: isoDate,
+        time: time12,
+        timestamp: nowMs
+      });
+      showResult("green", "🏋️", "Trial Entry Saved!",
+        `Welcome to ${publicConfig.gymName}, ${name}! Please show this screen at reception.`,
+        `Time: ${time12}`, "1-Day Trial", null);
     } catch (e) {
-      showResult("red", "❌", "Error", e.message, "", "Try Again", false);
+      showResult("red", "⚠️", "Error", "Could not save your trial entry. Please try again.", "", "Retry", null);
     }
   }
 
-  function startApp() {
+  async function startApp() {
     try {
-      populatePlans();
+      setLoading("Connecting to gym server...");
       detectBrowserCompatibility();
-      loadPublicOffer();
+
+      const lic = await verifyLicense();
+      if (!lic.ok) {
+        showResult("red", "🔒", "Service Temporarily Paused", lic.message, "", "Contact Reception", null);
+        return;
+      }
+
+      await loadPublicConfig();
 
       const urlParams = new URLSearchParams(window.location.search);
       const passedPhone = cleanPhone10(urlParams.get("p"));
@@ -1084,12 +1185,12 @@
 
       if (savedPhone.length === 10) {
         currentMemberPhone = savedPhone;
-        checkBeforeScan(savedPhone);
+        await checkBeforeScan(savedPhone);
       } else {
         showView("admissionView");
       }
     } catch (err) {
-      document.getElementById("loadingText").innerText = "Error: " + err.message;
+      showResult("red", "❌", "Connection Failed", "Unable to load the check-in page. Please check your internet connection.", "", "Retry", null);
     }
   }
 
