@@ -3,7 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Gemini Fitness Club - Live Gym Display</title>
+  <title>Gemini Fitness Club — Live Gym Display</title>
+  <link rel="icon" type="image/png" href="gfc_logo.png" />
+
+  <!-- Firebase Compat SDKs -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, sans-serif; }
     body {
@@ -14,6 +20,7 @@
       display: flex;
       flex-direction: column;
     }
+    .hidden { display: none !important; }
     .wrap {
       width: 100%;
       max-width: 1180px;
@@ -40,8 +47,8 @@
       gap: 14px;
     }
     .logo-ring {
-      width: 58px;
-      height: 58px;
+      width: 62px;
+      height: 62px;
       border-radius: 50%;
       padding: 2.5px;
       background: linear-gradient(135deg, #1ce0d8, #0e9698);
@@ -54,7 +61,6 @@
       height: 100%;
       border-radius: 50%;
       object-fit: cover;
-      transform: scale(1.09);
       display: block;
     }
     .gym-name {
@@ -71,15 +77,14 @@
       letter-spacing: 2.2px;
       color: #f5c451;
       margin-top: 3px;
+      text-transform: uppercase;
     }
     .gym-sub {
       font-size: 12px;
       color: #7e93a1;
       margin-top: 2px;
     }
-    .clock-box {
-      text-align: right;
-    }
+    .clock-box { text-align: right; }
     .clock-time {
       font-size: 24px;
       font-weight: 800;
@@ -92,6 +97,35 @@
       margin-top: 2px;
     }
 
+    /* OPTIONAL CUSTOM HEADLINE / OFFER STRIP */
+    .top-banners {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .headline-bar {
+      background: linear-gradient(90deg, rgba(28, 224, 216, 0.16), rgba(14, 150, 152, 0.08));
+      border: 1px solid rgba(28, 224, 216, 0.45);
+      border-radius: 14px;
+      padding: 12px 18px;
+      text-align: center;
+      font-size: 17px;
+      font-weight: 800;
+      color: #e6fffe;
+      letter-spacing: 0.5px;
+    }
+    .offer-bar {
+      background: linear-gradient(135deg, rgba(245, 196, 81, 0.2), rgba(212, 155, 30, 0.08));
+      border: 1.5px solid #f5c451;
+      border-radius: 14px;
+      padding: 12px 18px;
+      text-align: center;
+      font-size: 16px;
+      font-weight: 800;
+      color: #f5c451;
+      letter-spacing: 0.6px;
+    }
+
     /* MAIN GRID */
     .grid {
       display: grid;
@@ -101,6 +135,7 @@
     }
     @media (min-width: 820px) {
       .grid { grid-template-columns: 1.15fr 1fr; align-items: stretch; }
+      .grid.single-col { grid-template-columns: 1fr; }
       .gym-name { font-size: 32px; }
       .clock-time { font-size: 30px; }
       .live-num { font-size: 136px !important; }
@@ -171,6 +206,7 @@
       border: 1px solid #1e3340;
       border-radius: 20px;
       padding: 20px;
+      flex: 1;
     }
     .panel-title {
       font-size: 15px;
@@ -221,7 +257,6 @@
       border: 1.5px solid #f5c451;
       border-radius: 18px;
       padding: 16px 20px;
-      display: none;
     }
     .bday-title {
       font-size: 13px;
@@ -254,8 +289,25 @@
       color: #7e93a1;
       font-size: 14px;
       text-align: center;
-      padding: 14px 0;
+      padding: 18px 0;
     }
+
+    /* LICENSE PAUSED OVERLAY */
+    .lock-screen {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      background: linear-gradient(145deg, #1a1216, #0b1218);
+      border: 1.5px solid #ff5252;
+      border-radius: 24px;
+      padding: 40px 24px;
+    }
+    .lock-icon { font-size: 56px; margin-bottom: 14px; }
+    .lock-title { font-size: 26px; font-weight: 800; color: #ff6b6b; margin-bottom: 8px; }
+    .lock-msg { font-size: 15px; color: #cbd5e1; max-width: 520px; line-height: 1.5; }
   </style>
 </head>
 <body>
@@ -267,95 +319,261 @@
       </div>
       <div>
         <div id="gymName" class="gym-name">GEMINI FITNESS CLUB</div>
-        <div class="gym-tagline">FITNESS | POWER | PASSION</div>
-        <div class="gym-sub">Patkapur, Kanpur • Smart Gym System</div>
+        <div id="gymTagline" class="gym-tagline">FITNESS | POWER | PASSION</div>
+        <div id="gymSub" class="gym-sub">Patkapur, Kanpur • Smart Gym System</div>
       </div>
     </div>
-    <div class="clock-box">
+    <div id="clockBox" class="clock-box">
       <div id="clockTime" class="clock-time">--:--:--</div>
       <div id="clockDate" class="clock-date">Loading...</div>
     </div>
   </div>
 
-  <div class="grid">
-    <div class="live-card">
-      <div class="live-pill"><span class="pulse-dot"></span> LIVE IN GYM</div>
-      <div id="liveCount" class="live-num">0</div>
-      <div class="live-label">Members Working Out</div>
+  <!-- PAUSED / LOCKED STATE -->
+  <div id="lockScreen" class="lock-screen hidden">
+    <div class="lock-icon">🔒</div>
+    <div class="lock-title">Live Display Temporarily Paused</div>
+    <div id="lockMsg" class="lock-msg">Subscription check required. Please contact Gym Management.</div>
+  </div>
+
+  <!-- ACTIVE TV CONTENT -->
+  <div id="mainContent" style="display:flex; flex-direction:column; gap:16px; flex:1;">
+    <div id="topBanners" class="top-banners hidden">
+      <div id="headlineBar" class="headline-bar hidden"></div>
+      <div id="offerBar" class="offer-bar hidden"></div>
     </div>
 
-    <div class="side-col">
-      <div id="bdayCard" class="bday-card">
-        <div class="bday-title">🎂 Happy Birthday Today!</div>
-        <div id="bdayNames" class="bday-names"></div>
+    <div id="mainGrid" class="grid">
+      <div id="liveCard" class="live-card">
+        <div class="live-pill"><span class="pulse-dot"></span> LIVE IN GYM</div>
+        <div id="liveCount" class="live-num">0</div>
+        <div id="liveLabel" class="live-label">Members Working Out</div>
       </div>
 
-      <div class="panel" style="flex:1;">
-        <div class="panel-title">🏆 Top Regular Members</div>
-        <div id="regList" class="reg-list">
-          <div class="empty-msg">Loading leaderboard...</div>
+      <div id="sideCol" class="side-col">
+        <div id="bdayCard" class="bday-card hidden">
+          <div class="bday-title">🎂 Happy Birthday Today</div>
+          <div id="bdayNames" class="bday-names"></div>
+        </div>
+
+        <div id="leaderboardPanel" class="panel">
+          <div id="leaderboardTitle" class="panel-title">🏆 Top Regular Members</div>
+          <div id="regList" class="reg-list">
+            <div class="empty-msg">Leaderboard will update as members check in.</div>
+          </div>
         </div>
       </div>
     </div>
-  </div>
 
-  <div class="notice-bar">
-    <span>📢</span>
-    <span id="noticeText">Welcome to Gemini Fitness Club! Roz QR scan karna zaroori hai.</span>
+    <div id="noticeBar" class="notice-bar">
+      <span>📢</span>
+      <span id="noticeText">Welcome to Gemini Fitness Club! Please scan the gate QR code on arrival.</span>
+    </div>
   </div>
 </div>
 
 <script>
-  const API_URL = "https://script.google.com/macros/s/AKfycbzA0SIvpR8Wfv04PVmESP898pCuo_EkzVu2Ps9KFTTU01O5GWOL-I20KImfLdZdFePI1Q/exec";
+  const GYM_ID = "GFC";
+
+  const GYM_CONFIG = {
+    apiKey: "AIzaSyC0PljFVtOVU2mZxa41gQlw4NJdMkdROKk",
+    authDomain: "gemini-fitness-club.firebaseapp.com",
+    databaseURL: "https://gemini-fitness-club-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId: "gemini-fitness-club",
+    storageBucket: "gemini-fitness-club.firebasestorage.app",
+    messagingSenderId: "367954128424",
+    appId: "1:367954128424:web:c81370f9bd7c11ad4d0f1d"
+  };
+
+  const LICENSE_CONFIG = {
+    apiKey: "AIzaSyB3QvrVQPmMeeWaPu63HA0DTDpdpRzY41I",
+    authDomain: "smart-gym-license-master.firebaseapp.com",
+    databaseURL: "https://smart-gym-license-master-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId: "smart-gym-license-master",
+    storageBucket: "smart-gym-license-master.firebasestorage.app",
+    messagingSenderId: "356199957877",
+    appId: "1:356199957877:web:c079519469c2b423e33f3c"
+  };
+
+  const gymApp = firebase.initializeApp(GYM_CONFIG, "gym");
+  const licenseApp = firebase.initializeApp(LICENSE_CONFIG, "license");
+  const gymDb = gymApp.database();
+  const licenseDb = licenseApp.database();
+
+  let serverTimeOffset = 0;
+  let currentLicense = null;
+  let currentConfig = {};
+  let currentStats = { birthdays: [], topRegulars: [] };
+
+  function escapeHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&")
+      .replace(/</g, "<")
+      .replace(/>/g, ">")
+      .replace(/"/g, """);
+  }
 
   function updateClock() {
-    const now = new Date();
+    const now = new Date(Date.now() + serverTimeOffset);
     document.getElementById("clockTime").innerText = now.toLocaleTimeString("en-IN", {
       hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true
     });
     document.getElementById("clockDate").innerText = now.toLocaleDateString("en-IN", {
       weekday: "long", day: "numeric", month: "short", year: "numeric"
     });
+    evaluateLicenseState();
   }
 
-  async function fetchLive() {
-    try {
-      const res = await fetch(API_URL + "?action=getLiveDisplay", { method: "GET", redirect: "follow" });
-      const data = await res.json();
-      if (data.status !== "ok") return;
+  function evaluateLicenseState() {
+    if (!currentLicense) return;
+    const isBlocked = String(currentLicense.status || "").toUpperCase() !== "ACTIVE";
+    const isExpired = currentLicense.validTill && (Date.now() + serverTimeOffset) > Number(currentLicense.validTill);
+    const lockEl = document.getElementById("lockScreen");
+    const mainEl = document.getElementById("mainContent");
 
-      if (data.gymName) document.getElementById("gymName").innerText = data.gymName.toUpperCase();
-      document.getElementById("liveCount").innerText = data.liveCount || 0;
-      if (data.notice) document.getElementById("noticeText").innerText = data.notice;
+    if (isBlocked || isExpired) {
+      document.getElementById("lockMsg").innerText =
+        currentLicense.message || "Gym subscription has expired or is paused. Please contact Gym Management.";
+      lockEl.classList.remove("hidden");
+      mainEl.classList.add("hidden");
+    } else {
+      lockEl.classList.add("hidden");
+      mainEl.classList.remove("hidden");
+    }
+  }
 
-      const bCard = document.getElementById("bdayCard");
-      if (data.birthdays && data.birthdays.length > 0) {
-        document.getElementById("bdayNames").innerText = data.birthdays.join("  •  ") + " 🎉";
-        bCard.style.display = "block";
-      } else {
-        bCard.style.display = "none";
-      }
+  function renderTV() {
+    const cfg = currentConfig || {};
+    const tv = (cfg.tv && typeof cfg.tv === "object") ? cfg.tv : {};
 
+    // Branding & Editable Text
+    const gName = (cfg.gymName || "GEMINI FITNESS CLUB").trim();
+    document.title = `${gName} — Live Gym Display`;
+    document.getElementById("gymName").innerText = gName.toUpperCase();
+    document.getElementById("gymTagline").innerText = (cfg.tagline || "FITNESS | POWER | PASSION").trim();
+    document.getElementById("gymSub").innerText = (tv.subtitle && tv.subtitle.trim())
+      ? tv.subtitle.trim()
+      : (cfg.address ? cfg.address.trim() : "Smart Gym System");
+
+    // Clock Toggle
+    document.getElementById("clockBox").classList.toggle("hidden", tv.showClock === false);
+
+    // Custom Headline & Offer Banners
+    const headlineEl = document.getElementById("headlineBar");
+    const offerEl = document.getElementById("offerBar");
+    const hasHeadline = tv.showHeadline !== false && tv.customHeadline && tv.customHeadline.trim().length > 0;
+    const hasOffer = tv.showOffer !== false && cfg.discountEnabled === true && Number(cfg.discountPercent) > 0;
+
+    if (hasHeadline) {
+      headlineEl.innerText = tv.customHeadline.trim();
+      headlineEl.classList.remove("hidden");
+    } else {
+      headlineEl.classList.add("hidden");
+    }
+
+    if (hasOffer) {
+      const reason = cfg.discountReason ? ` — ${cfg.discountReason}` : "";
+      offerEl.innerText = `SPECIAL OFFER: ${cfg.discountPercent}% OFF${reason}`;
+      offerEl.classList.remove("hidden");
+    } else {
+      offerEl.classList.add("hidden");
+    }
+    document.getElementById("topBanners").classList.toggle("hidden", !hasHeadline && !hasOffer);
+
+    // Live Count Card Toggle & Label
+    const showLive = tv.showLiveCount !== false;
+    document.getElementById("liveCard").classList.toggle("hidden", !showLive);
+    document.getElementById("liveLabel").innerText = (tv.liveLabel && tv.liveLabel.trim())
+      ? tv.liveLabel.trim()
+      : "Members Working Out";
+
+    // Birthdays Toggle
+    const bdays = Array.isArray(currentStats.birthdays) ? currentStats.birthdays.filter(Boolean) : [];
+    const showBday = tv.showBirthdays !== false && bdays.length > 0;
+    const bCard = document.getElementById("bdayCard");
+    if (showBday) {
+      document.getElementById("bdayNames").innerText = bdays.join("  •  ") + " 🎉";
+      bCard.classList.remove("hidden");
+    } else {
+      bCard.classList.add("hidden");
+    }
+
+    // Leaderboard Toggle & Editable Title
+    const showBoard = tv.showLeaderboard !== false;
+    const boardPanel = document.getElementById("leaderboardPanel");
+    boardPanel.classList.toggle("hidden", !showBoard);
+    document.getElementById("leaderboardTitle").innerText = (tv.leaderboardTitle && tv.leaderboardTitle.trim())
+      ? "🏆 " + tv.leaderboardTitle.trim()
+      : "🏆 Top Regular Members";
+
+    if (showBoard) {
       const listEl = document.getElementById("regList");
       const medals = ["🥇", "🥈", "🥉"];
-      const regs = (data.topRegulars || []).filter(r => r.name);
+      const regs = (Array.isArray(currentStats.topRegulars) ? currentStats.topRegulars : []).filter(r => r && r.name);
       if (regs.length === 0) {
-        listEl.innerHTML = '<div class="empty-msg">Abhi attendance leaderboard khali hai.</div>';
+        listEl.innerHTML = '<div class="empty-msg">Leaderboard will update as members check in.</div>';
       } else {
-        listEl.innerHTML = regs.map((r, i) => `
-          <div class="reg-item">
-            <div class="reg-left"><span class="medal">${medals[i] || "🏅"}</span><span>${r.name}</span></div>
-            <div class="streak-pill">🔥 ${r.streak || 0} Days</div>
-          </div>
-        `).join("");
+        listEl.innerHTML = regs.slice(0, 5).map((r, i) => {
+          const count = Number(r.scans || r.streak || 0);
+          const unit = count === 1 ? "Visit" : "Visits";
+          return `
+            <div class="reg-item">
+              <div class="reg-left"><span class="medal">${medals[i] || "🏅"}</span><span>${escapeHtml(r.name)}</span></div>
+              <div class="streak-pill">🔥 ${count} ${unit}</div>
+            </div>
+          `;
+        }).join("");
       }
-    } catch (e) {}
+    }
+
+    // Smart Grid Layout (Full-width when only one side is active)
+    const sideHasContent = showBday || showBoard;
+    document.getElementById("sideCol").classList.toggle("hidden", !sideHasContent);
+    document.getElementById("mainGrid").classList.toggle("single-col", !sideHasContent || !showLive);
+
+    // Notice Bar Toggle & Text
+    const noticeMsg = (tv.customNotice && tv.customNotice.trim())
+      ? tv.customNotice.trim()
+      : (cfg.notice && cfg.notice.trim())
+        ? cfg.notice.trim()
+        : `Welcome to ${gName}! Please scan the gate QR code on arrival.`;
+    const showNotice = tv.showNotice !== false && noticeMsg.length > 0;
+    document.getElementById("noticeText").innerText = noticeMsg;
+    document.getElementById("noticeBar").classList.toggle("hidden", !showNotice);
   }
+
+  // Real-time Firebase Listeners
+  licenseDb.ref(".info/serverTimeOffset").on("value", (snap) => {
+    serverTimeOffset = Number(snap.val() || 0);
+  });
+
+  licenseDb.ref(`gyms/${GYM_ID}`).on("value", (snap) => {
+    currentLicense = snap.val() || { status: "BLOCKED" };
+    evaluateLicenseState();
+  });
+
+  gymDb.ref("publicConfig").on("value", (snap) => {
+    currentConfig = snap.val() || {};
+    renderTV();
+  });
+
+  gymDb.ref("liveInside").on("value", (snap) => {
+    const val = snap.val();
+    const count = val ? Object.keys(val).length : 0;
+    document.getElementById("liveCount").innerText = count;
+  });
+
+  gymDb.ref("tvStats").on("value", (snap) => {
+    const val = snap.val() || {};
+    currentStats = {
+      birthdays: Array.isArray(val.birthdays) ? val.birthdays : [],
+      topRegulars: Array.isArray(val.topRegulars) ? val.topRegulars : []
+    };
+    renderTV();
+  });
 
   updateClock();
   setInterval(updateClock, 1000);
-  fetchLive();
-  setInterval(fetchLive, 15000);
 </script>
 </body>
 </html>
