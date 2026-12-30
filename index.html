@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Gemini Fitness Club — Smart Entry</title>
 
-  <!-- PWA / Mini-App Meta Tags -->
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#1ce0d8" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -13,10 +12,6 @@
   <meta name="apple-mobile-web-app-title" content="GFC Entry" />
   <link rel="icon" type="image/png" href="gfc_logo.png" />
   <link rel="apple-touch-icon" href="gfc_logo.png" />
-
-  <!-- Firebase Compat SDKs -->
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, sans-serif; }
@@ -242,14 +237,12 @@
     .badge-red { background: #ff5252; color: #fff; }
     .badge-yellow { background: #f5c451; color: #070c10; }
     .badge-blue { background: #58a6ff; color: #070c10; }
-
     .self-card { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; text-align: left; }
     .self-tile { background: #070c10; border: 1px solid #1e3442; border-radius: 12px; padding: 10px 12px; }
     .self-tile.full { grid-column: span 2; }
     .self-tile.due-tile { grid-column: span 2; background: rgba(255, 82, 82, 0.12); border: 1px solid #ff5252; }
     .self-lbl { font-size: 10px; color: #7e93a1; text-transform: uppercase; letter-spacing: 0.6px; }
     .self-val { font-size: 14px; font-weight: 700; color: #ffffff; margin-top: 3px; }
-
     .reward-bar-wrap { margin-top: 8px; background: #12212b; border-radius: 8px; height: 8px; overflow: hidden; }
     .reward-bar-fill { height: 100%; background: linear-gradient(90deg, #1ce0d8, #f5c451); border-radius: 8px; width: 0%; transition: width 0.4s ease; }
   </style>
@@ -265,7 +258,6 @@
   <div id="gymAddressEl" class="sub">19/54, Behind Ganesh Mandir, Patkapur, Kanpur</div>
   <div id="gymPhonesEl" class="phones">📞 9140862941 • 6386054491</div>
 
-  <!-- 1-TAP CHROME SWITCH BANNER -->
   <div id="chromeSwitchBanner" class="chrome-banner hidden">
     <div>For faster GPS verification and one-tap access, please open this page in <b>Google Chrome</b>:</div>
     <button class="btn btn-chrome" onclick="openInChrome()">Open in Chrome</button>
@@ -277,7 +269,7 @@
   <!-- 1. LOADING SCREEN -->
   <div id="loadingView">
     <div class="spinner"></div>
-    <p id="loadingText" style="color:#8fa6b5; font-size:14px;">Checking membership status...</p>
+    <p id="loadingText" style="color:#8fa6b5; font-size:14px;">Connecting to gym server...</p>
   </div>
 
   <!-- 2. YES / NO CONFIRMATION SCREEN -->
@@ -339,7 +331,6 @@
       <div class="upi-hint">Please show your payment confirmation at reception after paying.</div>
     </div>
 
-    <!-- HOME SCREEN MINI-APP (PWA) INSTALL -->
     <div id="installBox" class="hidden">
       <button id="btnInstallPwa" class="btn btn-install" onclick="installMiniApp()">Add to Home Screen</button>
       <div id="installTip" class="install-tip hidden"></div>
@@ -351,7 +342,7 @@
 
   <!-- 4. DAY-1 ADMISSION FORM -->
   <div id="admissionView" class="hidden">
-    <h3 id="admFormHeading" style="margin-bottom:14px; font-size:17px;">New Member Admission</h3>
+    <h3 style="margin-bottom:14px; font-size:17px;">New Member Admission</h3>
     <div class="form-group">
       <label>Full Name *</label>
       <input type="text" id="regName" placeholder="e.g. Rahul Sharma" />
@@ -416,35 +407,11 @@
 </div>
 
 <script>
-  // === DUAL-FIREBASE CONFIG ===
   const GYM_ID = "GFC";
+  const GYM_DB = "https://gemini-fitness-club-default-rtdb.asia-southeast1.firebasedatabase.app";
+  const LIC_DB = "https://smart-gym-license-master-default-rtdb.asia-southeast1.firebasedatabase.app";
   const STORAGE_KEY = "gfc_member_phone";
   const PENDING_KEY = "gfc_pending_phone";
-
-  const GYM_CONFIG = {
-    apiKey: "AIzaSyC0PljFVtOVU2mZxa41gQlw4NJdMkdROKk",
-    authDomain: "gemini-fitness-club.firebaseapp.com",
-    databaseURL: "https://gemini-fitness-club-default-rtdb.asia-southeast1.firebasedatabase.app",
-    projectId: "gemini-fitness-club",
-    storageBucket: "gemini-fitness-club.firebasestorage.app",
-    messagingSenderId: "367954128424",
-    appId: "1:367954128424:web:c81370f9bd7c11ad4d0f1d"
-  };
-
-  const LICENSE_CONFIG = {
-    apiKey: "AIzaSyB3QvrVQPmMeeWaPu63HA0DTDpdpRzY41I",
-    authDomain: "smart-gym-license-master.firebaseapp.com",
-    databaseURL: "https://smart-gym-license-master-default-rtdb.asia-southeast1.firebasedatabase.app",
-    projectId: "smart-gym-license-master",
-    storageBucket: "smart-gym-license-master.firebasestorage.app",
-    messagingSenderId: "356199957877",
-    appId: "1:356199957877:web:c079519469c2b423e33f3c"
-  };
-
-  const gymApp = firebase.initializeApp(GYM_CONFIG, "gym");
-  const licenseApp = firebase.initializeApp(LICENSE_CONFIG, "license");
-  const gymDb = gymApp.database();
-  const licenseDb = licenseApp.database();
 
   const DEFAULT_PLANS = [
     { name: "Basic 1 Month", price: 1000, days: 30 },
@@ -485,7 +452,6 @@
     rewardTitle: "1 Month Free Reward"
   };
 
-  let serverTimeOffset = 0;
   let currentMemberPhone = "";
   let needChromeSwitch = false;
   let deferredInstallPrompt = null;
@@ -494,10 +460,26 @@
   const isAndroid = /Android/i.test(navigator.userAgent);
   const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
 
-  function getServerNow() { return Date.now() + serverTimeOffset; }
+  async function fbReq(baseUrl, path, method, bodyObj) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 12000);
+    try {
+      const opts = { method: method || "GET", signal: controller.signal, cache: "no-store" };
+      if (bodyObj !== undefined) {
+        opts.headers = { "Content-Type": "application/json" };
+        opts.body = JSON.stringify(bodyObj);
+      }
+      const res = await fetch(baseUrl + path, opts);
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const text = await res.text();
+      return text && text !== "null" ? JSON.parse(text) : null;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
 
   function getIstParts(ms) {
-    const ist = new Date((ms || getServerNow()) + (5.5 * 60 * 60 * 1000));
+    const ist = new Date((ms || Date.now()) + (5.5 * 60 * 60 * 1000));
     const y = ist.getUTCFullYear();
     const m = String(ist.getUTCMonth() + 1).padStart(2, "0");
     const d = String(ist.getUTCDate()).padStart(2, "0");
@@ -505,10 +487,7 @@
     const min = String(ist.getUTCMinutes()).padStart(2, "0");
     const ampm = h >= 12 ? "PM" : "AM";
     h = h % 12 || 12;
-    return {
-      isoDate: `${y}-${m}-${d}`,
-      time12: `${String(h).padStart(2, "0")}:${min} ${ampm}`
-    };
+    return { isoDate: `${y}-${m}-${d}`, time12: `${String(h).padStart(2, "0")}:${min} ${ampm}` };
   }
 
   function calcDaysLeft(expiryIso) {
@@ -524,8 +503,8 @@
     const toRad = (v) => (v * Math.PI) / 180;
     const dLat = toRad(lat2 - lat1);
     const dLon = toRad(lon2 - lon1);
-    const a = Math.sin(dLat / 2) ** 2 +
-      Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+    const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
     return Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
   }
 
@@ -534,11 +513,7 @@
   }
 
   function escapeHtml(str) {
-    return String(str || "")
-      .replace(/&/g, "&")
-      .replace(/</g, "<")
-      .replace(/>/g, ">")
-      .replace(/"/g, """);
+    return String(str || "").replace(/&/g, "&").replace(/</g, "<").replace(/>/g, ">").replace(/"/g, """);
   }
 
   function cleanPhone10(p) { return String(p || "").replace(/\D/g, "").slice(-10); }
@@ -553,15 +528,9 @@
   async function detectBrowserCompatibility() {
     if (!isAndroid || isStandaloneMode()) return;
     const ua = navigator.userAgent || "";
-    let isBrave = false;
-    try {
-      if (navigator.brave && typeof navigator.brave.isBrave === "function") {
-        isBrave = await navigator.brave.isBrave();
-      }
-    } catch (e) {}
     const isOtherOrInApp = /EdgA|OPR|SamsungBrowser|MiuiBrowser|UCBrowser|DuckDuckGo|VivoBrowser|HeyTapBrowser|YaBrowser|Firefox|; wv\)|FBAN|FBAV|Instagram|Line|Paytm|PhonePe/i.test(ua);
     const hasChrome = /Chrome\/\d+/i.test(ua);
-    if (isBrave || isOtherOrInApp || !hasChrome) {
+    if (isOtherOrInApp || !hasChrome) {
       needChromeSwitch = true;
       const banner = document.getElementById("chromeSwitchBanner");
       if (banner) banner.classList.remove("hidden");
@@ -581,23 +550,13 @@
     updateInstallUI();
   });
 
-  window.addEventListener("appinstalled", () => {
-    deferredInstallPrompt = null;
-    updateInstallUI();
-  });
-
   function updateInstallUI() {
     const box = document.getElementById("installBox");
     const btn = document.getElementById("btnInstallPwa");
     if (!box || !btn) return;
-    if (isStandaloneMode() || needChromeSwitch) {
-      box.classList.add("hidden");
-      return;
-    }
+    if (isStandaloneMode() || needChromeSwitch) { box.classList.add("hidden"); return; }
     box.classList.remove("hidden");
-    btn.innerText = deferredInstallPrompt
-      ? "Install Quick Check-In App"
-      : "Add to Home Screen";
+    btn.innerText = deferredInstallPrompt ? "Install Quick Check-In App" : "Add to Home Screen";
   }
 
   async function installMiniApp() {
@@ -611,11 +570,9 @@
       }
       return;
     }
-    if (isIOS) {
-      tip.innerHTML = "<b>iPhone:</b> Tap the <b>Share</b> icon at the bottom of Safari and choose <b>Add to Home Screen</b>.";
-    } else {
-      tip.innerHTML = "<b>Chrome:</b> Tap the <b>three dots (⋮)</b> in the top-right corner and select <b>Add to Home screen</b>.";
-    }
+    tip.innerHTML = isIOS
+      ? "<b>iPhone:</b> Tap the <b>Share</b> icon at the bottom of Safari and choose <b>Add to Home Screen</b>."
+      : "<b>Chrome:</b> Tap the <b>three dots (⋮)</b> in the top-right corner and select <b>Add to Home screen</b>.";
     tip.classList.remove("hidden");
   }
 
@@ -647,19 +604,15 @@
       nb.style.display = "none";
     }
 
-    // Batches
     const bSel = document.getElementById("regBatch");
     let bHtml = `<option value="Morning">Morning (${escapeHtml(cfg.morningTiming || "5 AM - 11 AM")})</option>`
               + `<option value="Evening">Evening (${escapeHtml(cfg.eveningTiming || "4 PM - 11 PM")})</option>`;
     if (cfg.extraBatchName && cfg.extraBatchName.trim()) {
-      const exLabel = cfg.extraBatchTiming
-        ? `${cfg.extraBatchName.trim()} (${cfg.extraBatchTiming.trim()})`
-        : cfg.extraBatchName.trim();
+      const exLabel = cfg.extraBatchTiming ? `${cfg.extraBatchName.trim()} (${cfg.extraBatchTiming.trim()})` : cfg.extraBatchName.trim();
       bHtml += `<option value="${escapeHtml(cfg.extraBatchName.trim())}">${escapeHtml(exLabel)}</option>`;
     }
     bSel.innerHTML = bHtml;
 
-    // Plans & Offers
     const pSel = document.getElementById("regPlan");
     const list = (Array.isArray(cfg.plans) && cfg.plans.length > 0) ? cfg.plans : DEFAULT_PLANS;
     const disc = !!cfg.discountEnabled && Number(cfg.discountPercent) > 0 && Number(cfg.discountPercent) < 100;
@@ -675,14 +628,12 @@
 
     const ob = document.getElementById("offerBanner");
     if (disc) {
-      const rTxt = cfg.discountReason ? ` — ${cfg.discountReason}` : "";
-      ob.innerText = `SPECIAL OFFER: ${cfg.discountPercent}% OFF${rTxt}`;
+      ob.innerText = `SPECIAL OFFER: ${cfg.discountPercent}% OFF${cfg.discountReason ? " — " + cfg.discountReason : ""}`;
       ob.style.display = "block";
     } else {
       ob.style.display = "none";
     }
 
-    // Dynamic Field Visibility
     document.getElementById("refFieldGroup").classList.toggle("hidden", cfg.referralEnabled === false);
     document.getElementById("guestRefGroup").classList.toggle("hidden", cfg.referralEnabled === false);
     document.getElementById("dobFieldGroup").classList.toggle("hidden", cfg.showDobField === false);
@@ -715,18 +666,13 @@
     const dueTile = document.getElementById("scDueTile");
     const rewardTile = document.getElementById("scRewardTile");
 
-    if (!member) {
-      scBox.classList.add("hidden");
-      upiBox.classList.add("hidden");
-      return;
-    }
+    if (!member) { scBox.classList.add("hidden"); upiBox.classList.add("hidden"); return; }
 
     const { effectiveStatus, daysLeft } = resolveMemberStatus(member);
     document.getElementById("scExpiry").innerText = formatNiceDate(member.expiryDate);
     document.getElementById("scVisits").innerText = `${Number(member.totalScans || 0)} Days`;
     document.getElementById("scPlan").innerText = member.plan || "Standard Plan";
 
-    // Optional No-Reset Check-In Reward Progress
     if (publicConfig.rewardEnabled && Number(publicConfig.rewardTargetScans) > 0) {
       const target = Number(publicConfig.rewardTargetScans);
       const scans = Number(member.totalScans || 0);
@@ -756,12 +702,9 @@
       const payNow = dueAmt > 0 ? dueAmt : Number(member.feeAmount || 1000);
       const gName = publicConfig.gymName || "Gemini Fitness Club";
       const note = (dueAmt > 0 ? "Balance Due - " : "Gym Fees - ") + (member.name || "Member");
-      const upiUrl = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(gName)}&am=${encodeURIComponent(payNow)}&cu=INR&tn=${encodeURIComponent(note)}`;
       const btn = document.getElementById("btnUpiPay");
-      btn.href = upiUrl;
-      btn.innerText = dueAmt > 0
-        ? `Pay ₹${payNow} Balance via UPI`
-        : `Pay ₹${payNow} via UPI (GPay / PhonePe)`;
+      btn.href = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(gName)}&am=${encodeURIComponent(payNow)}&cu=INR&tn=${encodeURIComponent(note)}`;
+      btn.innerText = dueAmt > 0 ? `Pay ₹${payNow} Balance via UPI` : `Pay ₹${payNow} via UPI (GPay / PhonePe)`;
       upiBox.classList.remove("hidden");
     } else {
       upiBox.classList.add("hidden");
@@ -812,40 +755,6 @@
     });
   }
 
-  async function verifyLicense() {
-    // Sync Firebase server time offset to prevent device clock tampering
-    try {
-      await Promise.race([
-        licenseDb.ref(".info/serverTimeOffset").once("value").then(s => {
-          serverTimeOffset = Number(s.val() || 0);
-        }),
-        new Promise(res => setTimeout(res, 2500))
-      ]);
-    } catch (e) {}
-
-    const snap = await licenseDb.ref(`gyms/${GYM_ID}`).once("value");
-    const lic = snap.val();
-    if (!lic) return { ok: false, message: "System configuration unavailable. Please contact Gym Reception." };
-    if (String(lic.status || "").toUpperCase() !== "ACTIVE") {
-      return { ok: false, message: lic.message || "Attendance service is temporarily paused. Please contact Gym Reception." };
-    }
-    if (lic.validTill && getServerNow() > Number(lic.validTill)) {
-      return { ok: false, message: lic.message || "Gym subscription has expired. Please contact Gym Reception." };
-    }
-    return { ok: true };
-  }
-
-  async function loadPublicConfig() {
-    try {
-      const snap = await gymDb.ref("publicConfig").once("value");
-      const val = snap.val();
-      if (val && typeof val === "object") {
-        publicConfig = Object.assign({}, publicConfig, val);
-      }
-    } catch (e) {}
-    applyPublicConfig();
-  }
-
   function showConfirmPrompt(mode, phone, member) {
     pendingScan = { mode, phone, member };
     const isOut = mode === "OUT";
@@ -893,22 +802,17 @@
     const subText = mode === "OUT"
       ? `You are currently checked in (IN: ${member.lastInTime || "--"}).`
       : "No attendance was marked. You can review your membership status below.";
-    document.getElementById("btnRefreshScan").innerText = mode === "OUT"
-      ? "Open Check-Out Option"
-      : "Open Check-In Option";
-    showResult("blue", "👍", `Hello, ${member.name || "Member"}!`, subText,
-      "", getStatusBadgeText(member), member);
+    document.getElementById("btnRefreshScan").innerText = mode === "OUT" ? "Open Check-Out Option" : "Open Check-In Option";
+    showResult("blue", "👍", `Hello, ${member.name || "Member"}!`, subText, "", getStatusBadgeText(member), member);
   }
 
   async function checkBeforeScan(phone) {
     setLoading("Verifying membership & location...");
     try {
-      const snap = await gymDb.ref(`qrDirectory/${phone}`).once("value");
-      const member = snap.val();
+      const member = await fbReq(GYM_DB, `/qrDirectory/${phone}.json`, "GET");
 
       if (!member) {
-        const pendingPhone = localStorage.getItem(PENDING_KEY);
-        if (pendingPhone === phone) {
+        if (localStorage.getItem(PENDING_KEY) === phone) {
           showResult("yellow", "⏳", "Admission Pending Approval",
             "Your admission request has been received. Please complete verification at Gym Reception to activate QR check-in.",
             `Mobile: ${phone}`, "Pending Reception Approval", null);
@@ -941,7 +845,6 @@
         return;
       }
 
-      // Verify GPS lock if enabled in gym settings
       if (publicConfig.gpsLockEnabled && Number(publicConfig.gymLat) && Number(publicConfig.gymLng)) {
         const gps = await getGPS();
         const maxDist = Number(publicConfig.gpsRadiusMeters || 80);
@@ -971,7 +874,7 @@
     document.getElementById("btnRefreshScan").innerText = "Refresh / Scan Again";
 
     try {
-      const nowMs = getServerNow();
+      const nowMs = Date.now();
       const { isoDate, time12 } = getIstParts(nowMs);
       const { effectiveStatus, daysLeft } = resolveMemberStatus(member);
       const memberId = member.memberId || ("M" + phone.slice(-4));
@@ -980,14 +883,14 @@
         const newTotalScans = Number(member.totalScans || 0) + 1;
 
         await Promise.all([
-          gymDb.ref(`qrDirectory/${phone}`).update({
+          fbReq(GYM_DB, `/qrDirectory/${phone}.json`, "PATCH", {
             isInside: true,
             lastInTime: time12,
             lastOutTime: "",
             lastScanDate: isoDate,
             totalScans: newTotalScans
           }),
-          gymDb.ref(`liveInside/${memberId}`).set({
+          fbReq(GYM_DB, `/liveInside/${memberId}.json`, "PUT", {
             memberId: memberId,
             name: member.name || "Member",
             phone: phone,
@@ -995,7 +898,7 @@
             inTimestamp: nowMs,
             feeStatus: effectiveStatus
           }),
-          gymDb.ref(`attendance/${isoDate}`).push({
+          fbReq(GYM_DB, `/attendance/${isoDate}.json`, "POST", {
             memberId: memberId,
             name: member.name || "Member",
             phone: phone,
@@ -1007,11 +910,7 @@
         ]);
 
         const updatedMember = Object.assign({}, member, {
-          isInside: true,
-          lastInTime: time12,
-          lastOutTime: "",
-          lastScanDate: isoDate,
-          totalScans: newTotalScans
+          isInside: true, lastInTime: time12, lastOutTime: "", lastScanDate: isoDate, totalScans: newTotalScans
         });
 
         const isExp = effectiveStatus === "Expired";
@@ -1020,28 +919,25 @@
         const icon = isExp ? "🚨" : "✅";
         const badge = isExp
           ? "Membership Expired — Please Renew"
-          : isPend
-            ? "Pending Approval"
-            : `Active • ${daysLeft} ${daysLeft === 1 ? "day" : "days"} left`;
+          : isPend ? "Pending Approval" : `Active • ${daysLeft} ${daysLeft === 1 ? "day" : "days"} left`;
 
         showResult(color, icon, `Welcome, ${member.name}!`, "Check-In Successful", `Entry Time: ${time12}`, badge, updatedMember);
       } else {
         let durationMin = 0;
         try {
-          const liveSnap = await gymDb.ref(`liveInside/${memberId}`).once("value");
-          const liveVal = liveSnap.val();
+          const liveVal = await fbReq(GYM_DB, `/liveInside/${memberId}.json`, "GET");
           if (liveVal && liveVal.inTimestamp) {
             durationMin = Math.max(1, Math.round((nowMs - Number(liveVal.inTimestamp)) / 60000));
           }
         } catch (e) {}
 
         await Promise.all([
-          gymDb.ref(`qrDirectory/${phone}`).update({
+          fbReq(GYM_DB, `/qrDirectory/${phone}.json`, "PATCH", {
             isInside: false,
             lastOutTime: time12
           }),
-          gymDb.ref(`liveInside/${memberId}`).remove(),
-          gymDb.ref(`attendance/${isoDate}`).push({
+          fbReq(GYM_DB, `/liveInside/${memberId}.json`, "DELETE"),
+          fbReq(GYM_DB, `/attendance/${isoDate}.json`, "POST", {
             memberId: memberId,
             name: member.name || "Member",
             phone: phone,
@@ -1053,14 +949,8 @@
           })
         ]);
 
-        const updatedMember = Object.assign({}, member, {
-          isInside: false,
-          lastOutTime: time12
-        });
-
-        const timeLine = durationMin > 0
-          ? `Exit Time: ${time12} • Duration: ${durationMin} min`
-          : `Exit Time: ${time12}`;
+        const updatedMember = Object.assign({}, member, { isInside: false, lastOutTime: time12 });
+        const timeLine = durationMin > 0 ? `Exit Time: ${time12} • Duration: ${durationMin} min` : `Exit Time: ${time12}`;
         showResult("green", "👋", "Check-Out Complete!", `Great workout, ${member.name}!`, timeLine, "See You Tomorrow", updatedMember);
       }
     } catch (e) {
@@ -1078,36 +968,23 @@
     const plan = planEl.value;
     const fee = Number(planEl.options[planEl.selectedIndex].getAttribute("data-fee") || 0);
 
-    if (!name || phone.length < 10) {
-      return alert("Please enter your full name and a valid 10-digit mobile number.");
-    }
+    if (!name || phone.length < 10) return alert("Please enter your full name and a valid 10-digit mobile number.");
 
     setLoading("Submitting admission...");
     try {
-      // Check if member already exists in qrDirectory
-      const existingSnap = await gymDb.ref(`qrDirectory/${phone}`).once("value");
-      if (existingSnap.exists()) {
+      const existing = await fbReq(GYM_DB, `/qrDirectory/${phone}.json`, "GET");
+      if (existing) {
         localStorage.setItem(STORAGE_KEY, phone);
         currentMemberPhone = phone;
         checkBeforeScan(phone);
         return;
       }
 
-      const nowMs = getServerNow();
+      const nowMs = Date.now();
       const { isoDate, time12 } = getIstParts(nowMs);
 
-      await gymDb.ref("pendingAdmissions").push({
-        name,
-        phone,
-        dob,
-        batch,
-        plan,
-        fee,
-        referredBy,
-        date: isoDate,
-        time: time12,
-        timestamp: nowMs,
-        status: "Pending"
+      await fbReq(GYM_DB, "/pendingAdmissions.json", "POST", {
+        name, phone, dob, batch, plan, fee, referredBy, date: isoDate, time: time12, timestamp: nowMs, status: "Pending"
       });
 
       localStorage.setItem(STORAGE_KEY, phone);
@@ -1135,23 +1012,13 @@
     const name = document.getElementById("gName").value.trim();
     const phone = cleanPhone10(document.getElementById("gPhone").value.trim());
     const referredBy = publicConfig.referralEnabled === false ? "" : document.getElementById("gRef").value.trim();
-
-    if (!name || phone.length < 10) {
-      return alert("Please enter your full name and a valid 10-digit mobile number.");
-    }
+    if (!name || phone.length < 10) return alert("Please enter your full name and a valid 10-digit mobile number.");
 
     setLoading("Saving trial entry...");
     try {
-      const nowMs = getServerNow();
+      const nowMs = Date.now();
       const { isoDate, time12 } = getIstParts(nowMs);
-      await gymDb.ref("guestTrials").push({
-        name,
-        phone,
-        referredBy,
-        date: isoDate,
-        time: time12,
-        timestamp: nowMs
-      });
+      await fbReq(GYM_DB, "/guestTrials.json", "POST", { name, phone, referredBy, date: isoDate, time: time12, timestamp: nowMs });
       showResult("green", "🏋️", "Trial Entry Saved!",
         `Welcome to ${publicConfig.gymName}, ${name}! Please show this screen at reception.`,
         `Time: ${time12}`, "1-Day Trial", null);
@@ -1165,13 +1032,25 @@
       setLoading("Connecting to gym server...");
       detectBrowserCompatibility();
 
-      const lic = await verifyLicense();
-      if (!lic.ok) {
-        showResult("red", "🔒", "Service Temporarily Paused", lic.message, "", "Contact Reception", null);
-        return;
-      }
+      const [lic, cfg] = await Promise.all([
+        fbReq(LIC_DB, `/gyms/${GYM_ID}.json`, "GET").catch(() => null),
+        fbReq(GYM_DB, "/publicConfig.json", "GET").catch(() => null)
+      ]);
 
-      await loadPublicConfig();
+      if (cfg && typeof cfg === "object") {
+        publicConfig = Object.assign({}, publicConfig, cfg);
+      }
+      applyPublicConfig();
+
+      if (lic) {
+        const blocked = String(lic.status || "").toUpperCase() !== "ACTIVE";
+        const expired = lic.validTill && Date.now() > Number(lic.validTill);
+        if (blocked || expired) {
+          showResult("red", "🔒", "Service Temporarily Paused",
+            lic.message || "Attendance service is temporarily paused. Please contact Gym Reception.", "", "Contact Reception", null);
+          return;
+        }
+      }
 
       const urlParams = new URLSearchParams(window.location.search);
       const passedPhone = cleanPhone10(urlParams.get("p"));
@@ -1194,11 +1073,7 @@
     }
   }
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", startApp);
-  } else {
-    startApp();
-  }
+  startApp();
 </script>
 </body>
 </html>
