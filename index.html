@@ -640,6 +640,16 @@
     return `${parts[2]} ${months[parseInt(parts[1], 10) - 1]} ${parts[0]}`;
   }
 
+  function formatDuration(mins) {
+    const m = Number(mins || 0);
+    if (m <= 0) return "";
+    if (m <= 60) return `${m} ${m === 1 ? "min" : "mins"}`;
+    const h = Math.floor(m / 60);
+    const r = m % 60;
+    const hTxt = `${h} ${h === 1 ? "hour" : "hours"}`;
+    return r === 0 ? hTxt : `${hTxt} ${r} ${r === 1 ? "min" : "mins"}`;
+  }
+
   async function detectBrowserCompatibility() {
     if (!isAndroid || isStandaloneMode()) return;
     const ua = navigator.userAgent || "";
@@ -749,7 +759,6 @@
       ob.style.display = "none";
     }
 
-    // Admission Form Reward Challenge Banner
     const rwCard = document.getElementById("admissionRewardCard");
     if (cfg.rewardEnabled && Number(cfg.rewardTargetScans) > 0) {
       const tScans = Number(cfg.rewardTargetScans);
@@ -923,7 +932,6 @@
       : "You have not checked in yet today.";
     badge.innerText = getStatusBadgeText(member);
 
-    // Daily Reward Reminder Strip on Confirm Screen
     const strip = document.getElementById("confirmRewardStrip");
     if (publicConfig.rewardEnabled && Number(publicConfig.rewardTargetScans) > 0) {
       const rw = getRewardProgressInfo(member);
@@ -1119,7 +1127,7 @@
         ]);
 
         const updatedMember = Object.assign({}, member, { isInside: false, lastOutTime: time12 });
-        const timeLine = durationMin > 0 ? `Exit Time: ${time12} • Duration: ${durationMin} min` : `Exit Time: ${time12}`;
+        const timeLine = durationMin > 0 ? `Exit Time: ${time12} • Duration: ${formatDuration(durationMin)}` : `Exit Time: ${time12}`;
         showResult("green", "👋", "Check-Out Complete!", `Great workout, ${member.name}!`, timeLine, "See You Tomorrow", updatedMember);
       }
     } catch (e) {
@@ -1127,7 +1135,7 @@
     }
   }
 
-      async function submitAdmission() {
+  async function submitAdmission() {
     const name = document.getElementById("regName").value.trim();
     const phone = cleanPhone10(document.getElementById("regPhone").value.trim());
     const dob = document.getElementById("regDob").value || "";
@@ -1185,8 +1193,6 @@
       showResult("red", "⚠️", "Submission Error", "Could not submit your admission form. Please try again.", "", "Retry", null);
     }
   }
-
-
 
   function recoverMember() {
     const phone = cleanPhone10(document.getElementById("recPhone").value.trim());
