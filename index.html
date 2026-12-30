@@ -1127,7 +1127,7 @@
     }
   }
 
-    async function submitAdmission() {
+      async function submitAdmission() {
     const name = document.getElementById("regName").value.trim();
     const phone = cleanPhone10(document.getElementById("regPhone").value.trim());
     const dob = document.getElementById("regDob").value || "";
@@ -1139,11 +1139,12 @@
 
     if (!name || phone.length < 10) return alert("Please enter your full name and a valid 10-digit mobile number.");
 
-    setLoading("Submitting admission...");
+    setLoading("Checking existing membership...");
     try {
       const existing = await fbReq(GYM_DB, `/qrDirectory/${phone}.json`, "GET");
       if (existing) {
-        localStorage.setItem(STORAGE_KEY, phone);
+        try { localStorage.setItem(STORAGE_KEY, phone); } catch (e) {}
+        try { localStorage.removeItem(PENDING_KEY); } catch (e) {}
         currentMemberPhone = phone;
         await checkBeforeScan(phone);
         return;
@@ -1175,16 +1176,16 @@
         })
       ]);
 
-      localStorage.setItem(STORAGE_KEY, phone);
-      localStorage.removeItem(PENDING_KEY);
+      try { localStorage.setItem(STORAGE_KEY, phone); } catch (e) {}
+      try { localStorage.removeItem(PENDING_KEY); } catch (e) {}
       currentMemberPhone = phone;
 
-      // Immediately open Check-In option while status remains Pending Approval
       await checkBeforeScan(phone);
     } catch (e) {
       showResult("red", "⚠️", "Submission Error", "Could not submit your admission form. Please try again.", "", "Retry", null);
     }
   }
+
 
 
   function recoverMember() {
