@@ -185,9 +185,12 @@
   const GYM_DB = "https://gemini-fitness-club-default-rtdb.asia-southeast1.firebasedatabase.app";
   const LIC_DB = "https://smart-gym-license-master-default-rtdb.asia-southeast1.firebasedatabase.app";
 
-  function escapeHtml(str) {
-    return String(str || "").replace(/&/g, "&").replace(/</g, "<").replace(/>/g, ">").replace(/"/g, """);
+    function escapeHtml(str) {
+    const d = document.createElement("div");
+    d.textContent = String(str || "");
+    return d.innerHTML.split('"').join(String.fromCharCode(38) + "quot;");
   }
+
 
   async function fetchJson(url) {
     const res = await fetch(url, { cache: "no-store" });
