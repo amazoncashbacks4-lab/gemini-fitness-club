@@ -512,9 +512,12 @@
     return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
   }
 
-  function escapeHtml(str) {
-    return String(str || "").replace(/&/g, "&").replace(/</g, "<").replace(/>/g, ">").replace(/"/g, """);
+    function escapeHtml(str) {
+    const d = document.createElement("div");
+    d.textContent = String(str || "");
+    return d.innerHTML.split('"').join(String.fromCharCode(38) + "quot;");
   }
+
 
   function cleanPhone10(p) { return String(p || "").replace(/\D/g, "").slice(-10); }
 
