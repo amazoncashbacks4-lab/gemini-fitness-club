@@ -1127,7 +1127,7 @@
     }
   }
 
-  async function submitAdmission() {
+    async function submitAdmission() {
     const name = document.getElementById("regName").value.trim();
     const phone = cleanPhone10(document.getElementById("regPhone").value.trim());
     const dob = document.getElementById("regDob").value || "";
@@ -1145,29 +1145,47 @@
       if (existing) {
         localStorage.setItem(STORAGE_KEY, phone);
         currentMemberPhone = phone;
-        checkBeforeScan(phone);
+        await checkBeforeScan(phone);
         return;
       }
 
       const nowMs = Date.now();
       const { isoDate, time12 } = getIstParts(nowMs);
 
-      await fbReq(GYM_DB, "/pendingAdmissions.json", "POST", {
-        name, phone, dob, batch, plan, fee, referredBy, date: isoDate, time: time12, timestamp: nowMs, status: "Pending"
-      });
+      await Promise.all([
+        fbReq(GYM_DB, "/pendingAdmissions.json", "POST", {
+          name, phone, dob, batch, plan, fee, referredBy, date: isoDate, time: time12, timestamp: nowMs, status: "Pending"
+        }),
+        fbReq(GYM_DB, `/qrDirectory/${phone}.json`, "PUT", {
+          memberId: "P_" + phone,
+          name: name,
+          phone: phone,
+          plan: plan,
+          expiryDate: "",
+          feeStatus: "Pending",
+          dueAmount: 0,
+          feeAmount: fee,
+          totalScans: 0,
+          rewardScans: 0,
+          rewardsClaimed: 0,
+          isInside: false,
+          lastInTime: "",
+          lastOutTime: "",
+          lastScanDate: ""
+        })
+      ]);
 
       localStorage.setItem(STORAGE_KEY, phone);
-      localStorage.setItem(PENDING_KEY, phone);
+      localStorage.removeItem(PENDING_KEY);
       currentMemberPhone = phone;
 
-      showResult("yellow", "🎉", `Welcome, ${name}!`,
-        "Your admission form has been submitted. Please confirm your membership at Gym Reception.",
-        `Submitted: ${time12} • Plan: ${plan}`, "Pending Approval", null);
-      document.getElementById("btnSwitchAccount").classList.remove("hidden");
+      // Immediately open Check-In option while status remains Pending Approval
+      await checkBeforeScan(phone);
     } catch (e) {
       showResult("red", "⚠️", "Submission Error", "Could not submit your admission form. Please try again.", "", "Retry", null);
     }
   }
+
 
   function recoverMember() {
     const phone = cleanPhone10(document.getElementById("recPhone").value.trim());
