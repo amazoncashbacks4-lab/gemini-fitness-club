@@ -108,6 +108,56 @@
       display: none;
       line-height: 1.4;
     }
+    .reward-promo {
+      background: linear-gradient(135deg, rgba(245, 196, 81, 0.16), rgba(28, 224, 216, 0.12));
+      border: 1.5px solid #f5c451;
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 15px;
+      text-align: left;
+      box-shadow: 0 0 18px rgba(245, 196, 81, 0.12);
+    }
+    .reward-promo-tag {
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      color: #f5c451;
+      text-transform: uppercase;
+    }
+    .reward-promo-title {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: #ffffff;
+      margin-top: 4px;
+      line-height: 1.35;
+    }
+    .reward-promo-sub {
+      font-size: 11.5px;
+      color: #9eb4c2;
+      margin-top: 3px;
+    }
+    .confirm-reward-strip {
+      margin-top: 12px;
+      background: linear-gradient(135deg, rgba(245, 196, 81, 0.13), rgba(28, 224, 216, 0.08));
+      border: 1px solid rgba(245, 196, 81, 0.5);
+      border-radius: 12px;
+      padding: 10px 12px;
+      text-align: left;
+    }
+    .confirm-reward-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 800;
+      color: #f5c451;
+    }
+    .confirm-reward-sub {
+      font-size: 11.5px;
+      color: #e2e8f0;
+      margin-top: 4px;
+      line-height: 1.35;
+    }
     .hidden { display: none !important; }
     .spinner {
       width: 48px; height: 48px;
@@ -241,9 +291,45 @@
     .self-tile { background: #070c10; border: 1px solid #1e3442; border-radius: 12px; padding: 10px 12px; }
     .self-tile.full { grid-column: span 2; }
     .self-tile.due-tile { grid-column: span 2; background: rgba(255, 82, 82, 0.12); border: 1px solid #ff5252; }
+    .self-tile.reward-tile {
+      grid-column: span 2;
+      background: linear-gradient(135deg, rgba(28, 224, 216, 0.1), rgba(245, 196, 81, 0.1));
+      border: 1.5px solid rgba(28, 224, 216, 0.55);
+      padding: 12px 13px;
+    }
+    .self-tile.reward-unlocked {
+      grid-column: span 2;
+      background: linear-gradient(135deg, rgba(245, 196, 81, 0.22), rgba(212, 155, 30, 0.1));
+      border: 1.5px solid #f5c451;
+      box-shadow: 0 0 18px rgba(245, 196, 81, 0.22);
+      padding: 12px 13px;
+    }
     .self-lbl { font-size: 10px; color: #7e93a1; text-transform: uppercase; letter-spacing: 0.6px; }
     .self-val { font-size: 14px; font-weight: 700; color: #ffffff; margin-top: 3px; }
-    .reward-bar-wrap { margin-top: 8px; background: #12212b; border-radius: 8px; height: 8px; overflow: hidden; }
+    .reward-row-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .reward-count-pill {
+      background: rgba(28, 224, 216, 0.16);
+      border: 1px solid #1ce0d8;
+      color: #1ce0d8;
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 20px;
+      white-space: nowrap;
+    }
+    .reward-unlocked .reward-count-pill {
+      background: #f5c451;
+      border-color: #f5c451;
+      color: #070c10;
+    }
+    .reward-hint {
+      font-size: 12px;
+      color: #cbd5e1;
+      margin-top: 7px;
+      line-height: 1.4;
+      font-weight: 600;
+    }
+    .reward-bar-wrap { margin-top: 8px; background: #12212b; border-radius: 8px; height: 9px; overflow: hidden; }
     .reward-bar-fill { height: 100%; background: linear-gradient(90deg, #1ce0d8, #f5c451); border-radius: 8px; width: 0%; transition: width 0.4s ease; }
   </style>
 </head>
@@ -280,6 +366,18 @@
       <div id="confirmSub" class="pass-meta"></div>
       <div id="confirmBadge" class="badge badge-green"></div>
 
+      <!-- Daily Reward Reminder inside Confirm Screen -->
+      <div id="confirmRewardStrip" class="confirm-reward-strip hidden">
+        <div class="confirm-reward-top">
+          <span id="confirmRewardTitle">🏆 Reward Challenge</span>
+          <span id="confirmRewardCount">0 / 90</span>
+        </div>
+        <div class="reward-bar-wrap" style="height:6px; margin-top:6px;">
+          <div id="confirmRewardBar" class="reward-bar-fill"></div>
+        </div>
+        <div id="confirmRewardMsg" class="confirm-reward-sub"></div>
+      </div>
+
       <div class="confirm-question">
         <div id="confirmQuestionText">Would you like to check in now?</div>
         <div class="confirm-note">Attendance is limited to one check-in and one check-out per day.</div>
@@ -315,11 +413,18 @@
         <div class="self-lbl">Active Plan</div>
         <div id="scPlan" class="self-val">--</div>
       </div>
-      <div id="scRewardTile" class="self-tile full hidden">
-        <div class="self-lbl" id="scRewardLabel">Check-In Reward Progress</div>
-        <div id="scRewardVal" class="self-val" style="color:#1ce0d8;">0 / 90 Check-Ins</div>
+
+      <!-- Glowing No-Reset Check-In Reward Progress Card -->
+      <div id="scRewardTile" class="self-tile reward-tile hidden">
+        <div class="reward-row-top">
+          <div class="self-lbl" id="scRewardLabel" style="color:#f5c451; font-weight:800;">🏆 Check-In Reward</div>
+          <div id="scRewardPill" class="reward-count-pill">0 / 90</div>
+        </div>
+        <div id="scRewardVal" class="self-val" style="color:#ffffff; font-size:15px; margin-top:4px;">1 Month Free</div>
         <div class="reward-bar-wrap"><div id="scRewardBar" class="reward-bar-fill"></div></div>
+        <div id="scRewardHint" class="reward-hint"></div>
       </div>
+
       <div id="scDueTile" class="self-tile due-tile hidden">
         <div class="self-lbl" style="color:#ff8a80;">Pending Balance Due</div>
         <div id="scDueVal" class="self-val" style="color:#ff5252;">₹0</div>
@@ -342,6 +447,13 @@
 
   <!-- 4. DAY-1 ADMISSION FORM -->
   <div id="admissionView" class="hidden">
+    <!-- Attractive Reward Challenge Banner on Admission Form -->
+    <div id="admissionRewardCard" class="reward-promo hidden">
+      <div class="reward-promo-tag">🏆 Member Reward Challenge</div>
+      <div id="admissionRewardTitle" class="reward-promo-title">Complete 90 Check-Ins & Unlock 1 Month Free!</div>
+      <div class="reward-promo-sub">No streak reset — every active check-in counts toward your reward.</div>
+    </div>
+
     <h3 style="margin-bottom:14px; font-size:17px;">New Member Admission</h3>
     <div class="form-group">
       <label>Full Name *</label>
@@ -449,7 +561,8 @@
     gpsRadiusMeters: 80,
     rewardEnabled: false,
     rewardTargetScans: 90,
-    rewardTitle: "1 Month Free Reward"
+    rewardTitle: "1 Month Free Membership",
+    rewardBonusDays: 30
   };
 
   let currentMemberPhone = "";
@@ -512,12 +625,11 @@
     return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
   }
 
-    function escapeHtml(str) {
+  function escapeHtml(str) {
     const d = document.createElement("div");
     d.textContent = String(str || "");
     return d.innerHTML.split('"').join(String.fromCharCode(38) + "quot;");
   }
-
 
   function cleanPhone10(p) { return String(p || "").replace(/\D/g, "").slice(-10); }
 
@@ -637,6 +749,18 @@
       ob.style.display = "none";
     }
 
+    // Admission Form Reward Challenge Banner
+    const rwCard = document.getElementById("admissionRewardCard");
+    if (cfg.rewardEnabled && Number(cfg.rewardTargetScans) > 0) {
+      const tScans = Number(cfg.rewardTargetScans);
+      const rTitle = (cfg.rewardTitle || "1 Month Free Membership").trim();
+      document.getElementById("admissionRewardTitle").innerText =
+        `Complete ${tScans} Check-Ins & Unlock ${rTitle}!`;
+      rwCard.classList.remove("hidden");
+    } else {
+      rwCard.classList.add("hidden");
+    }
+
     document.getElementById("refFieldGroup").classList.toggle("hidden", cfg.referralEnabled === false);
     document.getElementById("guestRefGroup").classList.toggle("hidden", cfg.referralEnabled === false);
     document.getElementById("dobFieldGroup").classList.toggle("hidden", cfg.showDobField === false);
@@ -663,6 +787,24 @@
     return `Active • ${daysLeft} ${daysLeft === 1 ? "day" : "days"} left`;
   }
 
+  function getRewardProgressInfo(member) {
+    const target = Number(publicConfig.rewardTargetScans || 90);
+    const scans = Math.max(0, Number(member && member.rewardScans ? member.rewardScans : 0));
+    const remaining = Math.max(0, target - scans);
+    const pct = Math.min(100, Math.round((scans / Math.max(1, target)) * 100));
+    const unlocked = scans >= target;
+    const title = (publicConfig.rewardTitle || "1 Month Free Membership").trim();
+    let msg = "";
+    if (unlocked) {
+      msg = `🎉 REWARD UNLOCKED! Show this screen at Reception to claim: ${title}`;
+    } else if (remaining <= 10) {
+      msg = `🔥 Almost there! Just ${remaining} more ${remaining === 1 ? "check-in" : "check-ins"} left to unlock ${title}!`;
+    } else {
+      msg = `${remaining} more check-ins left to unlock ${title} (No streak reset)`;
+    }
+    return { target, scans, remaining, pct, unlocked, title, msg };
+  }
+
   function renderSelfCardAndUpi(member) {
     const scBox = document.getElementById("selfCardBox");
     const upiBox = document.getElementById("upiPayBox");
@@ -672,17 +814,19 @@
     if (!member) { scBox.classList.add("hidden"); upiBox.classList.add("hidden"); return; }
 
     const { effectiveStatus, daysLeft } = resolveMemberStatus(member);
+    const totalVisits = Number(member.totalScans || 0);
     document.getElementById("scExpiry").innerText = formatNiceDate(member.expiryDate);
-    document.getElementById("scVisits").innerText = `${Number(member.totalScans || 0)} Days`;
+    document.getElementById("scVisits").innerText = `${totalVisits} ${totalVisits === 1 ? "Day" : "Days"}`;
     document.getElementById("scPlan").innerText = member.plan || "Standard Plan";
 
     if (publicConfig.rewardEnabled && Number(publicConfig.rewardTargetScans) > 0) {
-      const target = Number(publicConfig.rewardTargetScans);
-      const scans = Number(member.totalScans || 0);
-      const pct = Math.min(100, Math.round((scans / target) * 100));
-      document.getElementById("scRewardLabel").innerText = publicConfig.rewardTitle || "Check-In Reward Progress";
-      document.getElementById("scRewardVal").innerText = `${scans} / ${target} Check-Ins (${pct}%)`;
-      document.getElementById("scRewardBar").style.width = `${pct}%`;
+      const rw = getRewardProgressInfo(member);
+      rewardTile.className = rw.unlocked ? "self-tile reward-unlocked" : "self-tile reward-tile";
+      document.getElementById("scRewardLabel").innerText = rw.unlocked ? "🏆 REWARD UNLOCKED" : "🏆 CHECK-IN REWARD PROGRESS";
+      document.getElementById("scRewardPill").innerText = rw.unlocked ? "READY TO CLAIM" : `${rw.scans} / ${rw.target}`;
+      document.getElementById("scRewardVal").innerText = rw.title;
+      document.getElementById("scRewardBar").style.width = `${rw.pct}%`;
+      document.getElementById("scRewardHint").innerText = rw.msg;
       rewardTile.classList.remove("hidden");
     } else {
       rewardTile.classList.add("hidden");
@@ -778,6 +922,19 @@
       ? `Checked in today at ${member.lastInTime || "--"}`
       : "You have not checked in yet today.";
     badge.innerText = getStatusBadgeText(member);
+
+    // Daily Reward Reminder Strip on Confirm Screen
+    const strip = document.getElementById("confirmRewardStrip");
+    if (publicConfig.rewardEnabled && Number(publicConfig.rewardTargetScans) > 0) {
+      const rw = getRewardProgressInfo(member);
+      document.getElementById("confirmRewardTitle").innerText = rw.unlocked ? "🏆 Reward Unlocked!" : `🏆 ${rw.title}`;
+      document.getElementById("confirmRewardCount").innerText = `${rw.scans} / ${rw.target}`;
+      document.getElementById("confirmRewardBar").style.width = `${rw.pct}%`;
+      document.getElementById("confirmRewardMsg").innerText = rw.msg;
+      strip.classList.remove("hidden");
+    } else {
+      strip.classList.add("hidden");
+    }
 
     document.getElementById("confirmQuestionText").innerText = isOut
       ? "Would you like to check out now?"
@@ -884,6 +1041,9 @@
 
       if (mode === "IN") {
         const newTotalScans = Number(member.totalScans || 0) + 1;
+        const prevRewardScans = Number(member.rewardScans || 0);
+        const countForReward = !!publicConfig.rewardEnabled && effectiveStatus === "Active";
+        const newRewardScans = countForReward ? (prevRewardScans + 1) : prevRewardScans;
 
         await Promise.all([
           fbReq(GYM_DB, `/qrDirectory/${phone}.json`, "PATCH", {
@@ -891,7 +1051,8 @@
             lastInTime: time12,
             lastOutTime: "",
             lastScanDate: isoDate,
-            totalScans: newTotalScans
+            totalScans: newTotalScans,
+            rewardScans: newRewardScans
           }),
           fbReq(GYM_DB, `/liveInside/${memberId}.json`, "PUT", {
             memberId: memberId,
@@ -913,7 +1074,12 @@
         ]);
 
         const updatedMember = Object.assign({}, member, {
-          isInside: true, lastInTime: time12, lastOutTime: "", lastScanDate: isoDate, totalScans: newTotalScans
+          isInside: true,
+          lastInTime: time12,
+          lastOutTime: "",
+          lastScanDate: isoDate,
+          totalScans: newTotalScans,
+          rewardScans: newRewardScans
         });
 
         const isExp = effectiveStatus === "Expired";
