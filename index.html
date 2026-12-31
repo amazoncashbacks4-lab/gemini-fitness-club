@@ -6,9 +6,9 @@
   <title>Gemini Fitness Club — Smart Entry</title>
 
   <link rel="manifest" href="manifest.json" />
-  <meta name="theme-color" content="#1ce0d8" />
+  <meta name="theme-color" content="#00a896" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="GFC Entry" />
   <link rel="icon" type="image/png" href="gfc_logo.png" />
   <link rel="apple-touch-icon" href="gfc_logo.png" />
@@ -16,8 +16,8 @@
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, sans-serif; }
     body {
-      background: radial-gradient(circle at top, #0d2b30 0%, #070c10 60%);
-      color: #ffffff;
+      background: linear-gradient(180deg, #e9fbf9 0%, #f7fafc 45%, #f1f5f9 100%);
+      color: #0f172a;
       min-height: 100vh;
       display: flex;
       justify-content: center;
@@ -27,21 +27,21 @@
     .card {
       width: 100%;
       max-width: 420px;
-      background: linear-gradient(145deg, #101a22, #0b1218);
-      border: 1px solid #1e3442;
-      border-radius: 20px;
+      background: #ffffff;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 22px;
       padding: 24px 20px;
-      box-shadow: 0 14px 36px rgba(0,0,0,0.7), 0 0 24px rgba(28,224,216,0.08);
+      box-shadow: 0 14px 36px rgba(15, 23, 42, 0.08), 0 0 0 1px rgba(0, 191, 165, 0.08);
       text-align: center;
     }
     .logo-ring {
-      width: 86px;
-      height: 86px;
+      width: 88px;
+      height: 88px;
       margin: 0 auto 12px;
       border-radius: 50%;
       padding: 3px;
-      background: linear-gradient(135deg, #1ce0d8, #0e9698);
-      box-shadow: 0 0 20px rgba(28,224,216,0.32);
+      background: linear-gradient(135deg, #1ce0d8, #00a896);
+      box-shadow: 0 6px 18px rgba(0, 168, 150, 0.24);
       overflow: hidden;
     }
     .logo-ring img {
@@ -50,29 +50,30 @@
       border-radius: 50%;
       object-fit: cover;
       display: block;
+      background: #ffffff;
     }
     .brand {
       font-size: 21px;
       font-weight: 800;
-      letter-spacing: 0.7px;
-      color: #1ce0d8;
+      letter-spacing: 0.6px;
+      color: #00897b;
       margin-bottom: 3px;
       text-transform: uppercase;
     }
     .tagline {
       font-size: 10.5px;
-      font-weight: 700;
+      font-weight: 800;
       letter-spacing: 2px;
-      color: #f5c451;
+      color: #b45309;
       margin-bottom: 6px;
       text-transform: uppercase;
     }
-    .sub { font-size: 11.5px; color: #7e93a1; margin-bottom: 4px; }
-    .phones { font-size: 11px; color: #1ce0d8; margin-bottom: 16px; font-weight: 600; }
+    .sub { font-size: 11.5px; color: #64748b; margin-bottom: 4px; }
+    .phones { font-size: 11.5px; color: #00897b; margin-bottom: 16px; font-weight: 700; }
     .chrome-banner {
-      background: rgba(88, 166, 255, 0.14);
-      border: 1.5px solid #58a6ff;
-      color: #e2e8f0;
+      background: #eff6ff;
+      border: 1.5px solid #3b82f6;
+      color: #1e293b;
       padding: 12px;
       border-radius: 14px;
       font-size: 12.5px;
@@ -83,23 +84,24 @@
       margin-top: 9px;
       padding: 10px 12px;
       font-size: 13.5px;
-      background: linear-gradient(90deg, #58a6ff, #1f6feb);
+      background: linear-gradient(90deg, #3b82f6, #1d4ed8);
       color: #ffffff;
     }
     .notice-box {
-      background: rgba(245, 196, 81, 0.12);
-      border: 1px solid rgba(245, 196, 81, 0.45);
-      color: #f5c451;
-      padding: 10px;
+      background: #fffbeb;
+      border: 1px solid #e5b53a;
+      color: #92400e;
+      padding: 10px 12px;
       border-radius: 12px;
-      font-size: 13px;
+      font-size: 12.5px;
+      font-weight: 600;
       margin-bottom: 14px;
       display: none;
     }
     .offer-banner {
-      background: linear-gradient(135deg, rgba(245, 196, 81, 0.18), rgba(212, 155, 30, 0.08));
-      border: 1.5px solid #f5c451;
-      color: #f5c451;
+      background: linear-gradient(135deg, #fffdf0, #fef3c7);
+      border: 1.5px solid #e5b53a;
+      color: #b45309;
       padding: 11px 12px;
       border-radius: 14px;
       font-size: 13px;
@@ -109,37 +111,38 @@
       line-height: 1.4;
     }
     .reward-promo {
-      background: linear-gradient(135deg, rgba(245, 196, 81, 0.16), rgba(28, 224, 216, 0.12));
-      border: 1.5px solid #f5c451;
+      background: linear-gradient(135deg, #fffdf0, #e9fbf9);
+      border: 1.5px solid #e5b53a;
       border-radius: 14px;
       padding: 12px 14px;
       margin-bottom: 15px;
       text-align: left;
-      box-shadow: 0 0 18px rgba(245, 196, 81, 0.12);
+      box-shadow: 0 4px 14px rgba(229, 181, 58, 0.14);
     }
     .reward-promo-tag {
       font-size: 10.5px;
       font-weight: 800;
-      letter-spacing: 1px;
-      color: #f5c451;
+      letter-spacing: 0.9px;
+      color: #b45309;
       text-transform: uppercase;
     }
     .reward-promo-title {
       font-size: 14.5px;
       font-weight: 800;
-      color: #ffffff;
+      color: #0f172a;
       margin-top: 4px;
       line-height: 1.35;
     }
     .reward-promo-sub {
       font-size: 11.5px;
-      color: #9eb4c2;
+      color: #475569;
       margin-top: 3px;
+      font-weight: 500;
     }
     .confirm-reward-strip {
       margin-top: 12px;
-      background: linear-gradient(135deg, rgba(245, 196, 81, 0.13), rgba(28, 224, 216, 0.08));
-      border: 1px solid rgba(245, 196, 81, 0.5);
+      background: linear-gradient(135deg, #fffdf0, #fef6d8);
+      border: 1.2px solid #e5b53a;
       border-radius: 12px;
       padding: 10px 12px;
       text-align: left;
@@ -150,43 +153,45 @@
       align-items: center;
       font-size: 12px;
       font-weight: 800;
-      color: #f5c451;
+      color: #b45309;
     }
     .confirm-reward-sub {
       font-size: 11.5px;
-      color: #e2e8f0;
-      margin-top: 4px;
+      color: #334155;
+      margin-top: 5px;
       line-height: 1.35;
+      font-weight: 600;
     }
     .hidden { display: none !important; }
     .spinner {
-      width: 48px; height: 48px;
-      border: 4px solid #1a2d38;
-      border-top: 4px solid #1ce0d8;
+      width: 46px; height: 46px;
+      border: 4px solid #e2e8f0;
+      border-top: 4px solid #00a896;
       border-radius: 50%;
       animation: spin 0.9s linear infinite;
       margin: 24px auto 14px;
     }
     @keyframes spin { 100% { transform: rotate(360deg); } }
     .form-group { text-align: left; margin-bottom: 14px; }
-    label { display: block; font-size: 12px; color: #8fa6b5; margin-bottom: 6px; }
+    label { display: block; font-size: 12px; font-weight: 700; color: #475569; margin-bottom: 6px; }
     input, select {
       width: 100%;
       padding: 12px;
       border-radius: 12px;
-      border: 1px solid #203542;
-      background: #070c10;
-      color: #fff;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #0f172a;
       font-size: 15px;
       outline: none;
     }
-    input:focus, select:focus { border-color: #1ce0d8; }
+    input::placeholder { color: #94a3b8; }
+    input:focus, select:focus { border-color: #00a896; background: #ffffff; }
     .btn {
       width: 100%;
       padding: 14px;
       border: none;
       border-radius: 14px;
-      background: linear-gradient(90deg, #1ce0d8, #0e9698);
+      background: linear-gradient(90deg, #1ce0d8, #00a896);
       color: #041416;
       font-size: 15.5px;
       font-weight: 800;
@@ -198,22 +203,22 @@
     .btn:active { transform: scale(0.98); }
     .btn:disabled { opacity: 0.6; cursor: not-allowed; }
     .btn-out {
-      background: linear-gradient(90deg, #ff6b6b, #d93838);
+      background: linear-gradient(90deg, #ef4444, #dc2626);
       color: #ffffff;
     }
     .btn-secondary {
-      background: #121c24;
-      color: #cbd5e1;
-      border: 1px solid #223644;
+      background: #ffffff;
+      color: #334155;
+      border: 1px solid #cbd5e1;
       margin-top: 10px;
       font-size: 14px;
       padding: 11px;
       font-weight: 700;
     }
     .btn-install {
-      background: rgba(28, 224, 216, 0.12);
-      color: #1ce0d8;
-      border: 1.5px solid #1ce0d8;
+      background: #e9fbf9;
+      color: #00897b;
+      border: 1.5px solid #00bfa5;
       margin-top: 10px;
       font-size: 13.5px;
       padding: 11px;
@@ -221,50 +226,50 @@
     }
     .install-tip {
       font-size: 11.5px;
-      color: #94a3b8;
+      color: #475569;
       margin-top: 6px;
       line-height: 1.45;
-      background: #070c10;
-      border: 1px solid #1e3442;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
       border-radius: 10px;
       padding: 8px 10px;
     }
     .btn-upi {
-      background: linear-gradient(90deg, #1ce0d8, #0e9698);
+      background: linear-gradient(90deg, #1ce0d8, #00a896);
       color: #041416;
       margin-top: 12px;
       font-size: 15px;
       padding: 13px;
-      box-shadow: 0 4px 18px rgba(28, 224, 216, 0.28);
+      box-shadow: 0 4px 14px rgba(0, 168, 150, 0.25);
     }
-    .upi-hint { font-size: 11px; color: #7e93a1; margin-top: 5px; }
+    .upi-hint { font-size: 11px; color: #64748b; margin-top: 5px; }
     .link-row { display: flex; justify-content: space-between; margin-top: 16px; font-size: 13px; }
     .link-btn {
-      background: none; border: none; color: #1ce0d8;
-      cursor: pointer; text-decoration: underline; font-size: 13px;
+      background: none; border: none; color: #00897b;
+      cursor: pointer; text-decoration: underline; font-size: 13px; font-weight: 700;
     }
-    .status-icon { font-size: 52px; margin-bottom: 10px; }
-    .pass-box { border-radius: 16px; padding: 18px; margin-top: 10px; }
-    .pass-green { background: rgba(28, 224, 216, 0.11); border: 2px solid #1ce0d8; }
-    .pass-red { background: rgba(255, 82, 82, 0.14); border: 2px solid #ff5252; }
-    .pass-yellow { background: rgba(245, 196, 81, 0.13); border: 2px solid #f5c451; }
-    .pass-blue { background: rgba(88, 166, 255, 0.14); border: 2px solid #58a6ff; }
-    .pass-title { font-size: 20px; font-weight: 800; margin-bottom: 6px; }
-    .pass-meta { font-size: 14px; color: #cbd5e1; margin: 5px 0; }
+    .status-icon { font-size: 50px; margin-bottom: 10px; }
+    .pass-box { border-radius: 16px; padding: 18px; margin-top: 8px; }
+    .pass-green { background: #e9fbf9; border: 1.8px solid #00bfa5; }
+    .pass-red { background: #fef2f2; border: 1.8px solid #ef4444; }
+    .pass-yellow { background: #fffbeb; border: 1.8px solid #e5b53a; }
+    .pass-blue { background: #eff6ff; border: 1.8px solid #3b82f6; }
+    .pass-title { font-size: 20px; font-weight: 800; color: #0f172a; margin-bottom: 6px; }
+    .pass-meta { font-size: 13.5px; color: #475569; margin: 5px 0; font-weight: 500; }
     .confirm-question {
       margin-top: 14px;
       padding: 12px;
       border-radius: 12px;
-      background: #070c10;
-      border: 1px solid #1e3442;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
       font-size: 15px;
       font-weight: 800;
-      color: #ffffff;
+      color: #0f172a;
       line-height: 1.4;
     }
     .confirm-note {
       font-size: 11.5px;
-      color: #8fa6b5;
+      color: #64748b;
       margin-top: 6px;
       font-weight: 500;
     }
@@ -281,36 +286,36 @@
     }
     .badge {
       display: inline-block; padding: 5px 13px; border-radius: 20px;
-      font-size: 13px; font-weight: 800; margin-top: 8px;
+      font-size: 12.5px; font-weight: 800; margin-top: 8px;
     }
-    .badge-green { background: #1ce0d8; color: #041416; }
-    .badge-red { background: #ff5252; color: #fff; }
-    .badge-yellow { background: #f5c451; color: #070c10; }
-    .badge-blue { background: #58a6ff; color: #070c10; }
+    .badge-green { background: #00a896; color: #ffffff; }
+    .badge-red { background: #dc2626; color: #ffffff; }
+    .badge-yellow { background: #f59e0b; color: #ffffff; }
+    .badge-blue { background: #2563eb; color: #ffffff; }
     .self-card { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; text-align: left; }
-    .self-tile { background: #070c10; border: 1px solid #1e3442; border-radius: 12px; padding: 10px 12px; }
+    .self-tile { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 10px 12px; }
     .self-tile.full { grid-column: span 2; }
-    .self-tile.due-tile { grid-column: span 2; background: rgba(255, 82, 82, 0.12); border: 1px solid #ff5252; }
+    .self-tile.due-tile { grid-column: span 2; background: #fef2f2; border: 1px solid #ef4444; }
     .self-tile.reward-tile {
       grid-column: span 2;
-      background: linear-gradient(135deg, rgba(28, 224, 216, 0.1), rgba(245, 196, 81, 0.1));
-      border: 1.5px solid rgba(28, 224, 216, 0.55);
+      background: linear-gradient(135deg, #e9fbf9, #fffdf0);
+      border: 1.5px solid #00bfa5;
       padding: 12px 13px;
     }
     .self-tile.reward-unlocked {
       grid-column: span 2;
-      background: linear-gradient(135deg, rgba(245, 196, 81, 0.22), rgba(212, 155, 30, 0.1));
-      border: 1.5px solid #f5c451;
-      box-shadow: 0 0 18px rgba(245, 196, 81, 0.22);
+      background: linear-gradient(135deg, #fffdf0, #fef3c7);
+      border: 1.8px solid #e5b53a;
+      box-shadow: 0 4px 16px rgba(229, 181, 58, 0.22);
       padding: 12px 13px;
     }
-    .self-lbl { font-size: 10px; color: #7e93a1; text-transform: uppercase; letter-spacing: 0.6px; }
-    .self-val { font-size: 14px; font-weight: 700; color: #ffffff; margin-top: 3px; }
+    .self-lbl { font-size: 10px; color: #64748b; text-transform: uppercase; letter-spacing: 0.6px; font-weight: 700; }
+    .self-val { font-size: 14px; font-weight: 800; color: #0f172a; margin-top: 3px; }
     .reward-row-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .reward-count-pill {
-      background: rgba(28, 224, 216, 0.16);
-      border: 1px solid #1ce0d8;
-      color: #1ce0d8;
+      background: #e6faf8;
+      border: 1px solid #00a896;
+      color: #00897b;
       font-size: 11.5px;
       font-weight: 800;
       padding: 3px 9px;
@@ -318,19 +323,19 @@
       white-space: nowrap;
     }
     .reward-unlocked .reward-count-pill {
-      background: #f5c451;
-      border-color: #f5c451;
-      color: #070c10;
+      background: #d97706;
+      border-color: #d97706;
+      color: #ffffff;
     }
     .reward-hint {
       font-size: 12px;
-      color: #cbd5e1;
+      color: #334155;
       margin-top: 7px;
       line-height: 1.4;
       font-weight: 600;
     }
-    .reward-bar-wrap { margin-top: 8px; background: #12212b; border-radius: 8px; height: 9px; overflow: hidden; }
-    .reward-bar-fill { height: 100%; background: linear-gradient(90deg, #1ce0d8, #f5c451); border-radius: 8px; width: 0%; transition: width 0.4s ease; }
+    .reward-bar-wrap { margin-top: 8px; background: #e2e8f0; border-radius: 8px; height: 9px; overflow: hidden; }
+    .reward-bar-fill { height: 100%; background: linear-gradient(90deg, #00bfa5, #f59e0b); border-radius: 8px; width: 0%; transition: width 0.4s ease; }
   </style>
 </head>
 <body>
@@ -355,7 +360,7 @@
   <!-- 1. LOADING SCREEN -->
   <div id="loadingView">
     <div class="spinner"></div>
-    <p id="loadingText" style="color:#8fa6b5; font-size:14px;">Connecting to gym server...</p>
+    <p id="loadingText" style="color:#64748b; font-size:14px;">Connecting to gym server...</p>
   </div>
 
   <!-- 2. YES / NO CONFIRMATION SCREEN -->
@@ -366,11 +371,11 @@
       <div id="confirmSub" class="pass-meta"></div>
       <div id="confirmBadge" class="badge badge-green"></div>
 
-      <!-- Daily Reward Reminder inside Confirm Screen -->
+      <!-- Daily Points Progress Reminder inside Confirm Screen -->
       <div id="confirmRewardStrip" class="confirm-reward-strip hidden">
         <div class="confirm-reward-top">
-          <span id="confirmRewardTitle">🏆 Reward Challenge</span>
-          <span id="confirmRewardCount">0 / 90</span>
+          <span id="confirmRewardTitle">🏆 Reward Points</span>
+          <span id="confirmRewardCount">0 / 240 pts</span>
         </div>
         <div class="reward-bar-wrap" style="height:6px; margin-top:6px;">
           <div id="confirmRewardBar" class="reward-bar-fill"></div>
@@ -414,20 +419,20 @@
         <div id="scPlan" class="self-val">--</div>
       </div>
 
-      <!-- Glowing No-Reset Check-In Reward Progress Card -->
+      <!-- Check-In Reward Points Progress Card -->
       <div id="scRewardTile" class="self-tile reward-tile hidden">
         <div class="reward-row-top">
-          <div class="self-lbl" id="scRewardLabel" style="color:#f5c451; font-weight:800;">🏆 Check-In Reward</div>
-          <div id="scRewardPill" class="reward-count-pill">0 / 90</div>
+          <div class="self-lbl" id="scRewardLabel" style="color:#b45309; font-weight:800;">🏆 Reward Points</div>
+          <div id="scRewardPill" class="reward-count-pill">0 / 240 pts</div>
         </div>
-        <div id="scRewardVal" class="self-val" style="color:#ffffff; font-size:15px; margin-top:4px;">1 Month Free</div>
+        <div id="scRewardVal" class="self-val" style="color:#0f172a; font-size:15px; margin-top:4px;">5 Days Extra Free</div>
         <div class="reward-bar-wrap"><div id="scRewardBar" class="reward-bar-fill"></div></div>
         <div id="scRewardHint" class="reward-hint"></div>
       </div>
 
       <div id="scDueTile" class="self-tile due-tile hidden">
-        <div class="self-lbl" style="color:#ff8a80;">Pending Balance Due</div>
-        <div id="scDueVal" class="self-val" style="color:#ff5252;">₹0</div>
+        <div class="self-lbl" style="color:#dc2626;">Pending Balance Due</div>
+        <div id="scDueVal" class="self-val" style="color:#dc2626;">₹0</div>
       </div>
     </div>
 
@@ -447,14 +452,14 @@
 
   <!-- 4. DAY-1 ADMISSION FORM -->
   <div id="admissionView" class="hidden">
-    <!-- Attractive Reward Challenge Banner on Admission Form -->
+    <!-- Points Reward Banner on Admission Form -->
     <div id="admissionRewardCard" class="reward-promo hidden">
-      <div class="reward-promo-tag">🏆 Member Reward Challenge</div>
-      <div id="admissionRewardTitle" class="reward-promo-title">Complete 90 Check-Ins & Unlock 1 Month Free!</div>
-      <div class="reward-promo-sub">No streak reset — every active check-in counts toward your reward.</div>
+      <div class="reward-promo-tag">🏆 Member Reward Points</div>
+      <div id="admissionRewardTitle" class="reward-promo-title">Earn 10 Points Daily • Reach 240 Points & Unlock 5 Days Extra Free!</div>
+      <div id="admissionRewardSub" class="reward-promo-sub">Mon–Sat active check-ins earn points automatically (No reset).</div>
     </div>
 
-    <h3 style="margin-bottom:14px; font-size:17px;">New Member Admission</h3>
+    <h3 style="margin-bottom:14px; font-size:17px; color:#0f172a;">New Member Admission</h3>
     <div class="form-group">
       <label>Full Name *</label>
       <input type="text" id="regName" placeholder="e.g. Rahul Sharma" />
@@ -489,8 +494,8 @@
 
   <!-- 5. EXISTING MEMBER RECOVERY -->
   <div id="recoverView" class="hidden">
-    <h3 style="margin-bottom:10px; font-size:17px;">Link Existing Membership</h3>
-    <p style="font-size:13px; color:#8fa6b5; margin-bottom:14px;">Enter your registered 10-digit mobile number:</p>
+    <h3 style="margin-bottom:10px; font-size:17px; color:#0f172a;">Link Existing Membership</h3>
+    <p style="font-size:13px; color:#64748b; margin-bottom:14px;">Enter your registered 10-digit mobile number:</p>
     <div class="form-group">
       <input type="tel" id="recPhone" maxlength="10" placeholder="10-digit mobile number" />
     </div>
@@ -500,7 +505,7 @@
 
   <!-- 6. GUEST / TRIAL FORM -->
   <div id="guestView" class="hidden">
-    <h3 style="margin-bottom:14px; font-size:17px;">1-Day Trial / Guest Entry</h3>
+    <h3 style="margin-bottom:14px; font-size:17px; color:#0f172a;">1-Day Trial / Guest Entry</h3>
     <div class="form-group">
       <label>Full Name *</label>
       <input type="text" id="gName" placeholder="Enter your full name" />
@@ -559,10 +564,12 @@
     gymLat: 0,
     gymLng: 0,
     gpsRadiusMeters: 80,
-    rewardEnabled: false,
-    rewardTargetScans: 90,
-    rewardTitle: "1 Month Free Membership",
-    rewardBonusDays: 30
+    sundayQrLock: true,
+    rewardEnabled: true,
+    rewardPointsPerScan: 10,
+    rewardTargetPoints: 240,
+    rewardTitle: "5 Days Extra Free",
+    rewardBonusDays: 5
   };
 
   let currentMemberPhone = "";
@@ -600,7 +607,15 @@
     const min = String(ist.getUTCMinutes()).padStart(2, "0");
     const ampm = h >= 12 ? "PM" : "AM";
     h = h % 12 || 12;
-    return { isoDate: `${y}-${m}-${d}`, time12: `${String(h).padStart(2, "0")}:${min} ${ampm}` };
+    return {
+      isoDate: `${y}-${m}-${d}`,
+      time12: `${String(h).padStart(2, "0")}:${min} ${ampm}`,
+      dayOfWeek: ist.getUTCDay()
+    };
+  }
+
+  function isSundayIst(ms) {
+    return getIstParts(ms).dayOfWeek === 0;
   }
 
   function calcDaysLeft(expiryIso) {
@@ -760,11 +775,15 @@
     }
 
     const rwCard = document.getElementById("admissionRewardCard");
-    if (cfg.rewardEnabled && Number(cfg.rewardTargetScans) > 0) {
-      const tScans = Number(cfg.rewardTargetScans);
-      const rTitle = (cfg.rewardTitle || "1 Month Free Membership").trim();
+    if (cfg.rewardEnabled && Number(cfg.rewardTargetPoints) > 0) {
+      const ptsPerScan = Math.max(1, Number(cfg.rewardPointsPerScan || 10));
+      const targetPts = Math.max(1, Number(cfg.rewardTargetPoints || 240));
+      const rTitle = (cfg.rewardTitle || "5 Days Extra Free").trim();
       document.getElementById("admissionRewardTitle").innerText =
-        `Complete ${tScans} Check-Ins & Unlock ${rTitle}!`;
+        `Earn ${ptsPerScan} Points Daily • Reach ${targetPts} Points & Unlock ${rTitle}!`;
+      document.getElementById("admissionRewardSub").innerText = cfg.sundayQrLock !== false
+        ? "Mon–Sat active check-ins earn points automatically (No reset)."
+        : "Every active check-in earns points automatically (No reset).";
       rwCard.classList.remove("hidden");
     } else {
       rwCard.classList.add("hidden");
@@ -797,21 +816,23 @@
   }
 
   function getRewardProgressInfo(member) {
-    const target = Number(publicConfig.rewardTargetScans || 90);
-    const scans = Math.max(0, Number(member && member.rewardScans ? member.rewardScans : 0));
-    const remaining = Math.max(0, target - scans);
-    const pct = Math.min(100, Math.round((scans / Math.max(1, target)) * 100));
-    const unlocked = scans >= target;
-    const title = (publicConfig.rewardTitle || "1 Month Free Membership").trim();
+    const ptsPerScan = Math.max(1, Number(publicConfig.rewardPointsPerScan || 10));
+    const target = Math.max(1, Number(publicConfig.rewardTargetPoints || 240));
+    const points = Math.max(0, Number(member && member.rewardPoints ? member.rewardPoints : 0));
+    const remaining = Math.max(0, target - points);
+    const daysRemaining = Math.ceil(remaining / ptsPerScan);
+    const pct = Math.min(100, Math.round((points / target) * 100));
+    const unlocked = points >= target;
+    const title = (publicConfig.rewardTitle || "5 Days Extra Free").trim();
     let msg = "";
     if (unlocked) {
       msg = `🎉 REWARD UNLOCKED! Show this screen at Reception to claim: ${title}`;
-    } else if (remaining <= 10) {
-      msg = `🔥 Almost there! Just ${remaining} more ${remaining === 1 ? "check-in" : "check-ins"} left to unlock ${title}!`;
+    } else if (remaining <= ptsPerScan * 3) {
+      msg = `🔥 Almost there! Just ${remaining} more pts (${daysRemaining} ${daysRemaining === 1 ? "day" : "days"}) left to unlock ${title}!`;
     } else {
-      msg = `${remaining} more check-ins left to unlock ${title} (No streak reset)`;
+      msg = `${remaining} more pts (${daysRemaining} ${daysRemaining === 1 ? "day" : "days"}) left to unlock ${title} (+${ptsPerScan} pts/day)`;
     }
-    return { target, scans, remaining, pct, unlocked, title, msg };
+    return { ptsPerScan, target, points, remaining, daysRemaining, pct, unlocked, title, msg };
   }
 
   function renderSelfCardAndUpi(member) {
@@ -828,11 +849,11 @@
     document.getElementById("scVisits").innerText = `${totalVisits} ${totalVisits === 1 ? "Day" : "Days"}`;
     document.getElementById("scPlan").innerText = member.plan || "Standard Plan";
 
-    if (publicConfig.rewardEnabled && Number(publicConfig.rewardTargetScans) > 0) {
+    if (publicConfig.rewardEnabled && Number(publicConfig.rewardTargetPoints) > 0) {
       const rw = getRewardProgressInfo(member);
       rewardTile.className = rw.unlocked ? "self-tile reward-unlocked" : "self-tile reward-tile";
-      document.getElementById("scRewardLabel").innerText = rw.unlocked ? "🏆 REWARD UNLOCKED" : "🏆 CHECK-IN REWARD PROGRESS";
-      document.getElementById("scRewardPill").innerText = rw.unlocked ? "READY TO CLAIM" : `${rw.scans} / ${rw.target}`;
+      document.getElementById("scRewardLabel").innerText = rw.unlocked ? "🏆 REWARD UNLOCKED" : "🏆 REWARD POINTS PROGRESS";
+      document.getElementById("scRewardPill").innerText = rw.unlocked ? "READY TO CLAIM" : `${rw.points} / ${rw.target} pts`;
       document.getElementById("scRewardVal").innerText = rw.title;
       document.getElementById("scRewardBar").style.width = `${rw.pct}%`;
       document.getElementById("scRewardHint").innerText = rw.msg;
@@ -933,10 +954,10 @@
     badge.innerText = getStatusBadgeText(member);
 
     const strip = document.getElementById("confirmRewardStrip");
-    if (publicConfig.rewardEnabled && Number(publicConfig.rewardTargetScans) > 0) {
+    if (publicConfig.rewardEnabled && Number(publicConfig.rewardTargetPoints) > 0) {
       const rw = getRewardProgressInfo(member);
       document.getElementById("confirmRewardTitle").innerText = rw.unlocked ? "🏆 Reward Unlocked!" : `🏆 ${rw.title}`;
-      document.getElementById("confirmRewardCount").innerText = `${rw.scans} / ${rw.target}`;
+      document.getElementById("confirmRewardCount").innerText = `${rw.points} / ${rw.target} pts`;
       document.getElementById("confirmRewardBar").style.width = `${rw.pct}%`;
       document.getElementById("confirmRewardMsg").innerText = rw.msg;
       strip.classList.remove("hidden");
@@ -1003,6 +1024,14 @@
         return;
       }
 
+      // Sunday Closed QR Lock (Prevents Sunday scan & point farming)
+      if (publicConfig.sundayQrLock !== false && isSundayIst()) {
+        showResult("yellow", "🛑", `Happy Sunday, ${member.name}!`,
+          "Gym is closed on Sunday (Rest Day). QR check-in & reward points resume on Monday.",
+          "You can still check your plan & reward points below.", "Gym Closed Today", member);
+        return;
+      }
+
       const checkedInToday = member.lastScanDate === todayIso && member.isInside === true;
       const completedToday = member.lastScanDate === todayIso && member.isInside === false && !!member.lastOutTime;
 
@@ -1038,6 +1067,13 @@
   }
 
   async function executeConfirmedScan(phone, member, mode) {
+    if (publicConfig.sundayQrLock !== false && isSundayIst()) {
+      showResult("yellow", "🛑", `Happy Sunday, ${member.name}!`,
+        "Gym is closed on Sunday (Rest Day). QR check-in & reward points resume on Monday.",
+        "", "Gym Closed Today", member);
+      return;
+    }
+
     setLoading(mode === "OUT" ? "Marking Check-Out..." : "Marking Check-In...");
     document.getElementById("btnRefreshScan").innerText = "Refresh / Scan Again";
 
@@ -1049,9 +1085,11 @@
 
       if (mode === "IN") {
         const newTotalScans = Number(member.totalScans || 0) + 1;
-        const prevRewardScans = Number(member.rewardScans || 0);
-        const countForReward = !!publicConfig.rewardEnabled && effectiveStatus === "Active";
-        const newRewardScans = countForReward ? (prevRewardScans + 1) : prevRewardScans;
+        const prevRewardPoints = Number(member.rewardPoints || 0);
+        const ptsPerScan = Math.max(1, Number(publicConfig.rewardPointsPerScan || 10));
+        const countForReward = !!publicConfig.rewardEnabled && effectiveStatus === "Active"
+          && !(publicConfig.sundayQrLock !== false && isSundayIst(nowMs));
+        const newRewardPoints = countForReward ? (prevRewardPoints + ptsPerScan) : prevRewardPoints;
 
         await Promise.all([
           fbReq(GYM_DB, `/qrDirectory/${phone}.json`, "PATCH", {
@@ -1060,7 +1098,7 @@
             lastOutTime: "",
             lastScanDate: isoDate,
             totalScans: newTotalScans,
-            rewardScans: newRewardScans
+            rewardPoints: newRewardPoints
           }),
           fbReq(GYM_DB, `/liveInside/${memberId}.json`, "PUT", {
             memberId: memberId,
@@ -1087,7 +1125,7 @@
           lastOutTime: "",
           lastScanDate: isoDate,
           totalScans: newTotalScans,
-          rewardScans: newRewardScans
+          rewardPoints: newRewardPoints
         });
 
         const isExp = effectiveStatus === "Expired";
@@ -1097,8 +1135,11 @@
         const badge = isExp
           ? "Membership Expired — Please Renew"
           : isPend ? "Pending Approval" : `Active • ${daysLeft} ${daysLeft === 1 ? "day" : "days"} left`;
+        const checkInMsg = countForReward
+          ? `Check-In Successful • +${ptsPerScan} Reward Points!`
+          : "Check-In Successful";
 
-        showResult(color, icon, `Welcome, ${member.name}!`, "Check-In Successful", `Entry Time: ${time12}`, badge, updatedMember);
+        showResult(color, icon, `Welcome, ${member.name}!`, checkInMsg, `Entry Time: ${time12}`, badge, updatedMember);
       } else {
         let durationMin = 0;
         try {
@@ -1175,7 +1216,7 @@
           dueAmount: 0,
           feeAmount: fee,
           totalScans: 0,
-          rewardScans: 0,
+          rewardPoints: 0,
           rewardsClaimed: 0,
           isInside: false,
           lastInTime: "",
