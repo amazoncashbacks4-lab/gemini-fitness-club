@@ -1263,7 +1263,12 @@
       const nowMs = Date.now();
       const { isoDate, time12 } = getIstParts(nowMs);
       const { effectiveStatus, daysLeft } = resolveMemberStatus(member);
-      const memberId = member.memberId || ("M" + phone.slice(-4));
+
+      const latestId = await fbReq(GYM_DB, `/qrDirectory/${phone}/memberId.json`, "GET").catch(() => null);
+      const memberId = (typeof latestId === "string" && latestId.trim())
+        ? latestId.trim()
+        : (member.memberId || ("M" + phone.slice(-4)));
+      const tempLiveId = "P_" + phone;
 
       if (mode === "IN") {
         const newTotalScans = Number(member.totalScans || 0) + 1;
@@ -1273,7 +1278,7 @@
           && !(publicConfig.sundayQrLock !== false && isSundayIst(nowMs));
         const newRewardPoints = countForReward ? (prevRewardPoints + ptsPerScan) : prevRewardPoints;
 
-        await Promise.all([
+        const inCalls = [
           fbReq(GYM_DB, `/qrDirectory/${phone}.json`, "PATCH", {
             isInside: true,
             lastInTime: time12,
@@ -1299,9 +1304,14 @@
             timestamp: nowMs,
             feeStatus: effectiveStatus
           })
-        ]);
+        ];
+        if (memberId !== tempLiveId) {
+          inCalls.push(fbReq(GYM_DB, `/liveInside/${tempLiveId}.json`, "DELETE").catch(() => null));
+        }
+        await Promise.all(inCalls);
 
         const updatedMember = Object.assign({}, member, {
+          memberId: memberId,
           isInside: true,
           lastInTime: time12,
           lastOutTime: "",
@@ -1325,13 +1335,16 @@
       } else {
         let durationMin = 0;
         try {
-          const liveVal = await fbReq(GYM_DB, `/liveInside/${memberId}.json`, "GET");
+          let liveVal = await fbReq(GYM_DB, `/liveInside/${memberId}.json`, "GET");
+          if ((!liveVal || !liveVal.inTimestamp) && memberId !== tempLiveId) {
+            liveVal = await fbReq(GYM_DB, `/liveInside/${tempLiveId}.json`, "GET");
+          }
           if (liveVal && liveVal.inTimestamp) {
             durationMin = Math.max(1, Math.round((nowMs - Number(liveVal.inTimestamp)) / 60000));
           }
         } catch (e) {}
 
-        await Promise.all([
+        const outCalls = [
           fbReq(GYM_DB, `/qrDirectory/${phone}.json`, "PATCH", {
             isInside: false,
             lastOutTime: time12
@@ -1347,9 +1360,13 @@
             durationMin: durationMin,
             feeStatus: effectiveStatus
           })
-        ]);
+        ];
+        if (memberId !== tempLiveId) {
+          outCalls.push(fbReq(GYM_DB, `/liveInside/${tempLiveId}.json`, "DELETE").catch(() => null));
+        }
+        await Promise.all(outCalls);
 
-        const updatedMember = Object.assign({}, member, { isInside: false, lastOutTime: time12 });
+        const updatedMember = Object.assign({}, member, { memberId: memberId, isInside: false, lastOutTime: time12 });
         const timeLine = durationMin > 0 ? `Exit Time: ${time12} • Duration: ${formatDuration(durationMin)}` : `Exit Time: ${time12}`;
         showResult("green", "👋", "Check-Out Complete!", `Great workout, ${member.name}!`, timeLine, "See You Tomorrow", updatedMember);
       }
