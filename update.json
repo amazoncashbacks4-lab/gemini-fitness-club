@@ -1,7 +1,7 @@
 {
-  "versionCode": 1,
-  "versionName": "2.4",
+  "versionCode": 2,
+  "versionName": "2.5",
   "forceUpdate": false,
-  "apkUrl": "https://github.com/amazoncashbacks4-lab/gemini-fitness-club/releases/download/v2.4/GeminiFitnessAdmin.apk",
-  "changelog": "• Days +/- Adjust & Payment Edit/Delete\n• Month-wise Hisaab Filter\n• 0-Second Instant UI Speed\n• Branded PNG ID Cards & Fee Receipts"
+  "apkUrl": "https://github.com/amazoncashbacks4-lab/gemini-fitness-club/releases/download/v2.5/app-release.apk",
+  "changelog": "Added Member Profile Photos, Full-Screen Zoom, ID Card DP & Live TV Privacy Controls."
 }
