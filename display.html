@@ -94,10 +94,23 @@
     .reg-list { display: flex; flex-direction: column; gap: 10px; }
     .reg-item {
       display: flex; align-items: center; justify-content: space-between;
-      background: #080e13; border: 1px solid #192c38; border-radius: 14px; padding: 13px 16px;
+      background: #080e13; border: 1px solid #192c38; border-radius: 14px; padding: 12px 16px;
     }
     .reg-left { display: flex; align-items: center; gap: 12px; font-size: 17px; font-weight: 700; color: #ffffff; }
-    .medal { font-size: 22px; }
+    .medal { font-size: 22px; flex-shrink: 0; }
+    .reg-avatar {
+      width: 40px; height: 40px; border-radius: 50%; object-fit: cover;
+      border: 2px solid #1ce0d8; box-shadow: 0 0 10px rgba(28, 224, 216, 0.28);
+      flex-shrink: 0; display: block;
+    }
+    .reg-avatar-init {
+      width: 40px; height: 40px; border-radius: 50%;
+      background: linear-gradient(135deg, #0d3238, #081c22);
+      border: 1.5px solid rgba(28, 224, 216, 0.55);
+      color: #1ce0d8; font-size: 14px; font-weight: 800;
+      display: inline-flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
     .streak-pill {
       background: rgba(28, 224, 216, 0.13); border: 1px solid rgba(28, 224, 216, 0.4);
       color: #1ce0d8; padding: 6px 13px; border-radius: 20px; font-size: 13px; font-weight: 800;
@@ -189,6 +202,13 @@
     const d = document.createElement("div");
     d.textContent = String(str || "");
     return d.innerHTML.split('"').join(String.fromCharCode(38) + "quot;");
+  }
+
+  function getInitials(name) {
+    const parts = String(name || "").trim().split(/\s+/).filter(Boolean);
+    if (parts.length === 0) return "M";
+    if (parts.length === 1) return parts[0].charAt(0).toUpperCase();
+    return (parts[0].charAt(0) + parts[parts.length - 1].charAt(0)).toUpperCase();
   }
 
   async function fetchJson(url) {
@@ -285,14 +305,24 @@
       const listEl = document.getElementById("regList");
       const medals = ["🥇", "🥈", "🥉"];
       const regs = (Array.isArray(st.topRegulars) ? st.topRegulars : []).filter(r => r && r.name);
+      const showTvPhotos = tv.showPhotos !== false && st.showPhotos !== false;
+
       if (regs.length === 0) {
         listEl.innerHTML = '<div class="empty-msg">Leaderboard will update as members check in.</div>';
       } else {
         listEl.innerHTML = regs.slice(0, 5).map((r, i) => {
           const count = Number(r.scans || r.streak || 0);
+          let avatarHtml = "";
+          if (showTvPhotos) {
+            if (r.photo && typeof r.photo === "string" && r.photo.indexOf("data:image/") === 0) {
+              avatarHtml = `<img class="reg-avatar" src="${r.photo}" alt="" />`;
+            } else {
+              avatarHtml = `<span class="reg-avatar-init">${escapeHtml(getInitials(r.name))}</span>`;
+            }
+          }
           return `
             <div class="reg-item">
-              <div class="reg-left"><span class="medal">${medals[i] || "🏅"}</span><span>${escapeHtml(r.name)}</span></div>
+              <div class="reg-left"><span class="medal">${medals[i] || "🏅"}</span>${avatarHtml}<span>${escapeHtml(r.name)}</span></div>
               <div class="streak-pill">🔥 ${count} ${count === 1 ? "Visit" : "Visits"}</div>
             </div>
           `;
