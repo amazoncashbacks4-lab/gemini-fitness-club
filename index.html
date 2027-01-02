@@ -186,6 +186,83 @@
     }
     input::placeholder { color: #94a3b8; }
     input:focus, select:focus { border-color: #00a896; background: #ffffff; }
+
+    /* Profile Photo Upload Box */
+    .photo-box {
+      background: #f8fafc;
+      border: 1.5px dashed #00bfa5;
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .photo-box.ready {
+      background: #e9fbf9;
+      border-style: solid;
+      border-color: #00a896;
+    }
+    .photo-box.error {
+      background: #fef2f2;
+      border-color: #ef4444;
+    }
+    .photo-preview-ring {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      border: 2px solid #00bfa5;
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+      font-size: 26px;
+      color: #00897b;
+    }
+    .photo-preview-ring img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .photo-controls {
+      flex: 1;
+      text-align: left;
+    }
+    .photo-btn-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .btn-photo {
+      flex: 1;
+      min-width: 96px;
+      padding: 9px 10px;
+      border-radius: 10px;
+      border: 1px solid #00bfa5;
+      background: #ffffff;
+      color: #00897b;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: center;
+    }
+    .btn-photo.primary {
+      background: linear-gradient(90deg, #1ce0d8, #00a896);
+      border: none;
+      color: #041416;
+    }
+    .photo-status {
+      font-size: 11.5px;
+      color: #64748b;
+      margin-top: 6px;
+      font-weight: 600;
+    }
+    .photo-status.ok { color: #00897b; }
+    .photo-status.err { color: #dc2626; }
+
     .btn {
       width: 100%;
       padding: 14px;
@@ -460,6 +537,27 @@
     </div>
 
     <h3 style="margin-bottom:14px; font-size:17px; color:#0f172a;">New Member Admission</h3>
+
+    <!-- Compulsory Profile Photo (Controlled by Admin Settings Toggle) -->
+    <div id="photoFieldGroup" class="form-group">
+      <label>Profile Photo * <span style="font-weight:500;color:#64748b;">(For Gym ID & Verification)</span></label>
+      <div id="photoUploadBox" class="photo-box">
+        <div id="photoPreviewRing" class="photo-preview-ring">
+          <span id="photoPlaceholderIcon">📷</span>
+          <img id="regPhotoPreview" class="hidden" alt="Preview" />
+        </div>
+        <div class="photo-controls">
+          <div class="photo-btn-row">
+            <button type="button" class="btn-photo primary" onclick="triggerPhotoInput('regPhotoCamera')">📷 Selfie</button>
+            <button type="button" class="btn-photo" onclick="triggerPhotoInput('regPhotoGallery')">🖼️ Gallery</button>
+          </div>
+          <div id="photoStatusText" class="photo-status">Required • Clear face photo</div>
+        </div>
+      </div>
+      <input type="file" id="regPhotoCamera" accept="image/*" capture="user" class="hidden" onchange="handleAdmissionPhotoSelect(this)" />
+      <input type="file" id="regPhotoGallery" accept="image/*" class="hidden" onchange="handleAdmissionPhotoSelect(this)" />
+    </div>
+
     <div class="form-group">
       <label>Full Name *</label>
       <input type="text" id="regName" placeholder="e.g. Rahul Sharma" />
@@ -555,6 +653,7 @@
     referralEnabled: true,
     allowTrialGuest: true,
     showDobField: true,
+    requirePhotoOnAdmission: true,
     morningTiming: "5 AM - 11 AM",
     eveningTiming: "4 PM - 11 PM",
     extraBatchName: "",
@@ -576,13 +675,96 @@
   let needChromeSwitch = false;
   let deferredInstallPrompt = null;
   let pendingScan = null;
+  let admissionPhotoBase64 = "";
 
   const isAndroid = /Android/i.test(navigator.userAgent);
   const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
 
+  function triggerPhotoInput(inputId) {
+    const el = document.getElementById(inputId);
+    if (el) {
+      el.value = "";
+      el.click();
+    }
+  }
+
+  function compressImageToSquareBase64(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error("Could not read image"));
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onerror = () => reject(new Error("Invalid image file"));
+        img.onload = () => {
+          try {
+            const side = Math.min(img.width, img.height);
+            const sx = Math.floor((img.width - side) / 2);
+            const sy = Math.floor((img.height - side) / 2);
+            const target = Math.min(400, side);
+
+            const canvas = document.createElement("canvas");
+            canvas.width = target;
+            canvas.height = target;
+            const ctx = canvas.getContext("2d");
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(0, 0, target, target);
+            ctx.drawImage(img, sx, sy, side, side, 0, 0, target, target);
+
+            let quality = 0.78;
+            let dataUrl = canvas.toDataURL("image/jpeg", quality);
+            while (dataUrl.length > 56000 && quality > 0.44) {
+              quality -= 0.08;
+              dataUrl = canvas.toDataURL("image/jpeg", quality);
+            }
+            const commaIdx = dataUrl.indexOf(",");
+            const clean = commaIdx > 0 ? dataUrl.slice(commaIdx + 1) : dataUrl;
+            const kb = Math.max(1, Math.round((clean.length * 3) / 4 / 1024));
+            resolve({ dataUrl, clean, kb });
+          } catch (err) {
+            reject(err);
+          }
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async function handleAdmissionPhotoSelect(input) {
+    const file = input && input.files && input.files[0];
+    if (!file) return;
+
+    const statusEl = document.getElementById("photoStatusText");
+    const boxEl = document.getElementById("photoUploadBox");
+    const prevImg = document.getElementById("regPhotoPreview");
+    const phIcon = document.getElementById("photoPlaceholderIcon");
+
+    boxEl.classList.remove("ready", "error");
+    statusEl.className = "photo-status";
+    statusEl.innerText = "Processing photo...";
+
+    try {
+      const res = await compressImageToSquareBase64(file);
+      admissionPhotoBase64 = res.clean;
+      prevImg.src = res.dataUrl;
+      prevImg.classList.remove("hidden");
+      phIcon.classList.add("hidden");
+      boxEl.classList.add("ready");
+      statusEl.className = "photo-status ok";
+      statusEl.innerText = `✓ Photo ready (${res.kb} KB)`;
+    } catch (e) {
+      admissionPhotoBase64 = "";
+      prevImg.classList.add("hidden");
+      phIcon.classList.remove("hidden");
+      boxEl.classList.add("error");
+      statusEl.className = "photo-status err";
+      statusEl.innerText = "Could not load photo. Please try another image.";
+    }
+  }
+
   async function fbReq(baseUrl, path, method, bodyObj) {
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 12000);
+    const timer = setTimeout(() => controller.abort(), 14000);
     try {
       const opts = { method: method || "GET", signal: controller.signal, cache: "no-store" };
       if (bodyObj !== undefined) {
@@ -789,6 +971,7 @@
       rwCard.classList.add("hidden");
     }
 
+    document.getElementById("photoFieldGroup").classList.toggle("hidden", cfg.requirePhotoOnAdmission === false);
     document.getElementById("refFieldGroup").classList.toggle("hidden", cfg.referralEnabled === false);
     document.getElementById("guestRefGroup").classList.toggle("hidden", cfg.referralEnabled === false);
     document.getElementById("dobFieldGroup").classList.toggle("hidden", cfg.showDobField === false);
@@ -1024,7 +1207,6 @@
         return;
       }
 
-      // Sunday Closed QR Lock (Prevents Sunday scan & point farming)
       if (publicConfig.sundayQrLock !== false && isSundayIst()) {
         showResult("yellow", "🛑", `Happy Sunday, ${member.name}!`,
           "Gym is closed on Sunday (Rest Day). QR check-in & reward points resume on Monday.",
@@ -1177,6 +1359,7 @@
   }
 
   async function submitAdmission() {
+    const photoRequired = publicConfig.requirePhotoOnAdmission !== false;
     const name = document.getElementById("regName").value.trim();
     const phone = cleanPhone10(document.getElementById("regPhone").value.trim());
     const dob = document.getElementById("regDob").value || "";
@@ -1185,6 +1368,16 @@
     const planEl = document.getElementById("regPlan");
     const plan = planEl.value;
     const fee = Number(planEl.options[planEl.selectedIndex].getAttribute("data-fee") || 0);
+
+    if (photoRequired && !admissionPhotoBase64) {
+      const boxEl = document.getElementById("photoUploadBox");
+      const statusEl = document.getElementById("photoStatusText");
+      boxEl.classList.add("error");
+      statusEl.className = "photo-status err";
+      statusEl.innerText = "Please upload or take a selfie first.";
+      boxEl.scrollIntoView({ behavior: "smooth", block: "center" });
+      return alert("Profile photo is required. Please take a selfie or choose a photo from gallery.");
+    }
 
     if (!name || phone.length < 10) return alert("Please enter your full name and a valid 10-digit mobile number.");
 
@@ -1201,10 +1394,14 @@
 
       const nowMs = Date.now();
       const { isoDate, time12 } = getIstParts(nowMs);
+      const photoToSend = photoRequired ? admissionPhotoBase64 : "";
 
+      setLoading("Submitting admission...");
       await Promise.all([
         fbReq(GYM_DB, "/pendingAdmissions.json", "POST", {
-          name, phone, dob, batch, plan, fee, referredBy, date: isoDate, time: time12, timestamp: nowMs, status: "Pending"
+          name, phone, dob, batch, plan, fee, referredBy,
+          photo: photoToSend,
+          date: isoDate, time: time12, timestamp: nowMs, status: "Pending"
         }),
         fbReq(GYM_DB, `/qrDirectory/${phone}.json`, "PUT", {
           memberId: "P_" + phone,
